@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #07090e;
+  --foreground: #f8fafc;
+  --surface: #0d111a;
+  --surface-border: #1a2233;
+  --accent: #f59e0b;
+  --accent-hover: #d97706;
+  --gold-glow: #fbbf24;
+  --silver-metal: #cbd5e1;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Numeric alignment for financial data & countdown timers */
+.tabular-nums,
+[data-currency],
+[data-countdown] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom scrollbars with luxury onyx/gold theme */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #07090e;
+}
+::-webkit-scrollbar-thumb {
+  background: #1a2233;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #f59e0b;
+}
