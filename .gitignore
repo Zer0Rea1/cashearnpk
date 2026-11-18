@@ -25,3 +25,5 @@ public/uploads/
 # Typescript
 *.tsbuildinfo
 next-env.d.ts
+.vercel
+.env*
