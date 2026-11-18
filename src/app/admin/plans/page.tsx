@@ -11,6 +11,8 @@ import {
   Clock,
   ShieldAlert,
   Sparkles,
+  Calculator,
+  TrendingUp,
 } from "lucide-react";
 
 interface PlanItem {
@@ -34,6 +36,7 @@ export default function AdminPlansPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [targetProfitInput, setTargetProfitInput] = useState<string>("");
 
   const fetchPlans = async () => {
     setLoading(true);
@@ -65,12 +68,34 @@ export default function AdminPlansPage() {
       returnPrincipal: false,
       isActive: true,
     });
+    setTargetProfitInput("");
     setIsModalOpen(true);
   };
 
   const openEditModal = (p: PlanItem) => {
     setEditingPlan({ ...p });
+    setTargetProfitInput("");
     setIsModalOpen(true);
+  };
+
+  const handleApplyTargetProfit = (targetProfit: number) => {
+    if (!editingPlan) return;
+    const p = Number(editingPlan.price) || 0;
+    const days = Number(editingPlan.durationDays) || 0;
+    const tasks = Number(editingPlan.dailyTasks) || 0;
+    const totalTasks = days * tasks;
+    if (totalTasks <= 0) return;
+
+    const targetTotal = p + targetProfit;
+    const calculatedReward = Number((targetTotal / totalTasks).toFixed(2));
+    setEditingPlan((prev) => (prev ? { ...prev, rewardPerTask: calculatedReward } : null));
+  };
+
+  const handleApplyTargetRoi = (roiPercentage: number) => {
+    if (!editingPlan) return;
+    const p = Number(editingPlan.price) || 0;
+    const targetProfit = p * (roiPercentage / 100);
+    handleApplyTargetProfit(targetProfit);
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -266,123 +291,257 @@ export default function AdminPlansPage() {
       </div>
 
       {/* Plan Form Modal */}
-      {isModalOpen && editingPlan && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-lg bg-surface border border-surface-border rounded-2xl p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-surface-border">
-              <h3 className="text-lg font-bold text-white">
-                {editingPlan.id ? "Edit Investment Plan" : "Create Investment Plan"}
-              </h3>
-              <button
-                onClick={() => setIsModalOpen(false)}
-                className="p-1 text-silver-400 hover:text-white"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
+      {isModalOpen && editingPlan && (() => {
+        const modalPrice = Number(editingPlan.price) || 0;
+        const modalDuration = Number(editingPlan.durationDays) || 0;
+        const modalTasks = Number(editingPlan.dailyTasks) || 0;
+        const modalReward = Number(editingPlan.rewardPerTask) || 0;
+        const modalTotalTasks = modalDuration * modalTasks;
+        const modalDailyEarning = modalTasks * modalReward;
+        const modalTotalReturn = modalDailyEarning * modalDuration;
+        const modalNetProfit = modalTotalReturn - modalPrice;
+        const modalRoiPercent = modalPrice > 0 ? (modalNetProfit / modalPrice) * 100 : 0;
+        const modalBreakEvenDays = modalDailyEarning > 0 ? Math.ceil(modalPrice / modalDailyEarning) : 0;
 
-            <form onSubmit={handleSave} className="space-y-4 text-xs">
-              <div>
-                <label className="font-semibold text-silver-300 block mb-1">Plan Name</label>
-                <input
-                  type="text"
-                  required
-                  value={editingPlan.name || ""}
-                  onChange={(e) => setEditingPlan({ ...editingPlan, name: e.target.value })}
-                  placeholder="e.g. Starter Hive, Platinum Tier"
-                  className="w-full p-2.5 bg-background border border-surface-border rounded-xl text-white focus:outline-none focus:border-gold-500"
-                />
+        return (
+          <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="w-full max-w-xl max-h-[92vh] overflow-y-auto bg-surface border border-surface-border rounded-2xl p-6 shadow-2xl space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-surface-border">
+                <h3 className="text-lg font-bold text-white">
+                  {editingPlan.id ? "Edit Investment Plan" : "Create Investment Plan"}
+                </h3>
+                <button
+                  onClick={() => setIsModalOpen(false)}
+                  className="p-1 text-silver-400 hover:text-white"
+                >
+                  <X className="w-5 h-5" />
+                </button>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <form onSubmit={handleSave} className="space-y-4 text-xs">
                 <div>
-                  <label className="font-semibold text-silver-300 block mb-1">Price (PKR)</label>
+                  <label className="font-semibold text-silver-300 block mb-1">Plan Name</label>
                   <input
-                    type="number"
+                    type="text"
                     required
-                    min="1"
-                    value={editingPlan.price || ""}
-                    onChange={(e) => setEditingPlan({ ...editingPlan, price: e.target.value })}
-                    className="w-full p-2.5 bg-background border border-surface-border rounded-xl text-white focus:outline-none focus:border-gold-500 tabular-nums"
+                    value={editingPlan.name || ""}
+                    onChange={(e) => setEditingPlan({ ...editingPlan, name: e.target.value })}
+                    placeholder="e.g. Starter Hive, Platinum Tier"
+                    className="w-full p-2.5 bg-background border border-surface-border rounded-xl text-white focus:outline-none focus:border-gold-500"
                   />
                 </div>
 
-                <div>
-                  <label className="font-semibold text-silver-300 block mb-1">Duration (Days)</label>
-                  <input
-                    type="number"
-                    required
-                    min="1"
-                    value={editingPlan.durationDays || ""}
-                    onChange={(e) => setEditingPlan({ ...editingPlan, durationDays: Number(e.target.value) })}
-                    className="w-full p-2.5 bg-background border border-surface-border rounded-xl text-white focus:outline-none focus:border-gold-500 tabular-nums"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="font-semibold text-silver-300 block mb-1">Daily Tasks Count</label>
-                  <input
-                    type="number"
-                    required
-                    min="1"
-                    value={editingPlan.dailyTasks || ""}
-                    onChange={(e) => setEditingPlan({ ...editingPlan, dailyTasks: Number(e.target.value) })}
-                    className="w-full p-2.5 bg-background border border-surface-border rounded-xl text-white focus:outline-none focus:border-gold-500 tabular-nums"
-                  />
-                </div>
-
-                <div>
-                  <label className="font-semibold text-silver-300 block mb-1">Reward per Task (PKR)</label>
-                  <input
-                    type="number"
-                    required
-                    min="1"
-                    value={editingPlan.rewardPerTask || ""}
-                    onChange={(e) => setEditingPlan({ ...editingPlan, rewardPerTask: e.target.value })}
-                    className="w-full p-2.5 bg-background border border-surface-border rounded-xl text-white focus:outline-none focus:border-gold-500 tabular-nums"
-                  />
-                </div>
-              </div>
-
-              <div className="pt-2 space-y-3">
-                <label className="flex items-center gap-3 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={editingPlan.isActive ?? true}
-                    onChange={(e) => setEditingPlan({ ...editingPlan, isActive: e.target.checked })}
-                    className="w-4 h-4 rounded accent-gold-500"
-                  />
+                <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <div className="font-semibold text-white">Plan Active for Purchase</div>
-                    <div className="text-[11px] text-silver-400">
-                      When unchecked, existing members keep earning but new users cannot subscribe.
+                    <label className="font-semibold text-silver-300 block mb-1">Price (PKR)</label>
+                    <input
+                      type="number"
+                      required
+                      min="1"
+                      value={editingPlan.price || ""}
+                      onChange={(e) => setEditingPlan({ ...editingPlan, price: e.target.value })}
+                      className="w-full p-2.5 bg-background border border-surface-border rounded-xl text-white focus:outline-none focus:border-gold-500 tabular-nums"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="font-semibold text-silver-300 block mb-1">Duration (Days)</label>
+                    <input
+                      type="number"
+                      required
+                      min="1"
+                      value={editingPlan.durationDays || ""}
+                      onChange={(e) => setEditingPlan({ ...editingPlan, durationDays: Number(e.target.value) })}
+                      className="w-full p-2.5 bg-background border border-surface-border rounded-xl text-white focus:outline-none focus:border-gold-500 tabular-nums"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="font-semibold text-silver-300 block mb-1">Daily Tasks Count</label>
+                    <input
+                      type="number"
+                      required
+                      min="1"
+                      value={editingPlan.dailyTasks || ""}
+                      onChange={(e) => setEditingPlan({ ...editingPlan, dailyTasks: Number(e.target.value) })}
+                      className="w-full p-2.5 bg-background border border-surface-border rounded-xl text-white focus:outline-none focus:border-gold-500 tabular-nums"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="font-semibold text-silver-300 block mb-1">Reward per Task (PKR)</label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      required
+                      min="0.01"
+                      value={editingPlan.rewardPerTask || ""}
+                      onChange={(e) => setEditingPlan({ ...editingPlan, rewardPerTask: e.target.value })}
+                      className="w-full p-2.5 bg-background border border-surface-border rounded-xl text-white focus:outline-none focus:border-gold-500 tabular-nums"
+                    />
+                  </div>
+                </div>
+
+                {/* Live Profit & ROI Calculator Card */}
+                <div className="p-4 rounded-xl bg-slate-900/90 border border-gold-500/30 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <div className="w-6 h-6 rounded-lg bg-gold-500/15 border border-gold-500/30 flex items-center justify-center text-gold-400">
+                        <Calculator className="w-3.5 h-3.5" />
+                      </div>
+                      <span className="font-bold text-white text-xs">Live Profit & ROI Calculator</span>
+                    </div>
+                    <span
+                      className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+                        modalNetProfit > 0
+                          ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/30"
+                          : modalNetProfit === 0
+                          ? "bg-amber-500/10 text-amber-400 border border-amber-500/30"
+                          : "bg-rose-500/10 text-rose-400 border border-rose-500/30"
+                      }`}
+                    >
+                      {modalNetProfit > 0
+                        ? `+${modalRoiPercent.toFixed(1)}% Net ROI`
+                        : modalNetProfit === 0
+                        ? "Break-Even (0% ROI)"
+                        : `${modalRoiPercent.toFixed(1)}% Loss`}
+                    </span>
+                  </div>
+
+                  {/* 4 Metrics Grid */}
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+                    <div className="p-2 rounded-lg bg-background/70 border border-surface-border">
+                      <div className="text-[10px] text-silver-400">Daily Return</div>
+                      <div className="text-xs font-bold text-gold-400 tabular-nums mt-0.5">
+                        {formatPKR(modalDailyEarning)}/d
+                      </div>
+                    </div>
+                    <div className="p-2 rounded-lg bg-background/70 border border-surface-border">
+                      <div className="text-[10px] text-silver-400">Total Return</div>
+                      <div className="text-xs font-bold text-white tabular-nums mt-0.5">
+                        {formatPKR(modalTotalReturn)}
+                      </div>
+                    </div>
+                    <div className="p-2 rounded-lg bg-background/70 border border-surface-border">
+                      <div className="text-[10px] text-silver-400">Net Profit</div>
+                      <div
+                        className={`text-xs font-bold tabular-nums mt-0.5 ${
+                          modalNetProfit >= 0 ? "text-emerald-400" : "text-rose-400"
+                        }`}
+                      >
+                        {modalNetProfit >= 0 ? `+${formatPKR(modalNetProfit)}` : `-${formatPKR(Math.abs(modalNetProfit))}`}
+                      </div>
+                    </div>
+                    <div className="p-2 rounded-lg bg-background/70 border border-surface-border">
+                      <div className="text-[10px] text-silver-400">Break-Even</div>
+                      <div className="text-xs font-bold text-silver-200 tabular-nums mt-0.5">
+                        {modalBreakEvenDays > 0 ? `${modalBreakEvenDays} Days` : "—"}
+                      </div>
                     </div>
                   </div>
-                </label>
-              </div>
 
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-surface-border">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 rounded-xl text-silver-300 hover:bg-surface-border"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="px-5 py-2 rounded-xl font-bold bg-gold-500 text-black hover:bg-gold-400 transition-colors disabled:opacity-50 shadow-[0_0_12px_rgba(245,158,11,0.3)]"
-                >
-                  {saving ? "Saving..." : "Save Plan"}
-                </button>
-              </div>
-            </form>
+                  {/* Auto-Adjuster Quick Controls */}
+                  <div className="pt-2 border-t border-surface-border/60 space-y-2">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="text-silver-300 font-semibold flex items-center gap-1">
+                        <Sparkles className="w-3 h-3 text-gold-400" /> Quick ROI Presets:
+                      </span>
+                      <span className="text-[10px] text-silver-400 font-mono">
+                        {modalTotalTasks} tasks in {modalDuration}d
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {[10, 15, 20, 25, 30, 40, 50].map((roi) => (
+                        <button
+                          key={roi}
+                          type="button"
+                          onClick={() => handleApplyTargetRoi(roi)}
+                          disabled={modalTotalTasks <= 0 || modalPrice <= 0}
+                          className="px-2 py-1 rounded-md text-[11px] font-semibold bg-surface-border hover:bg-gold-500 hover:text-black text-silver-300 transition-colors disabled:opacity-40"
+                          title={`Set reward to achieve +${roi}% profit`}
+                        >
+                          +{roi}%
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* Custom Target Profit in PKR */}
+                    <div className="flex items-center gap-2 pt-1">
+                      <div className="relative flex-1">
+                        <input
+                          type="number"
+                          placeholder="Target Net Profit in PKR (e.g. 1000)"
+                          value={targetProfitInput}
+                          onChange={(e) => setTargetProfitInput(e.target.value)}
+                          className="w-full px-3 py-1.5 bg-background border border-surface-border rounded-lg text-white text-xs placeholder:text-silver-500 focus:outline-none focus:border-gold-500 tabular-nums"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const val = Number(targetProfitInput);
+                          if (!isNaN(val)) handleApplyTargetProfit(val);
+                        }}
+                        disabled={modalTotalTasks <= 0 || modalPrice <= 0 || !targetProfitInput}
+                        className="px-3.5 py-1.5 rounded-lg bg-gold-500/20 border border-gold-500/40 hover:bg-gold-500 hover:text-black text-gold-300 text-xs font-semibold transition-colors disabled:opacity-40 whitespace-nowrap"
+                      >
+                        Adjust Reward
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Warning if Total Return is less than plan price */}
+                  {modalPrice > 0 && modalTotalReturn < modalPrice && (
+                    <div className="flex items-center gap-2 text-[11px] text-rose-400 bg-rose-500/10 border border-rose-500/20 p-2.5 rounded-lg">
+                      <ShieldAlert className="w-4 h-4 shrink-0" />
+                      <span>
+                        Warning: Total return ({formatPKR(modalTotalReturn)}) is less than plan price ({formatPKR(modalPrice)}). Users will lose {formatPKR(modalPrice - modalTotalReturn)} on this plan.
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="pt-1 space-y-3">
+                  <label className="flex items-center gap-3 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={editingPlan.isActive ?? true}
+                      onChange={(e) => setEditingPlan({ ...editingPlan, isActive: e.target.checked })}
+                      className="w-4 h-4 rounded accent-gold-500"
+                    />
+                    <div>
+                      <div className="font-semibold text-white">Plan Active for Purchase</div>
+                      <div className="text-[11px] text-silver-400">
+                        When unchecked, existing members keep earning but new users cannot subscribe.
+                      </div>
+                    </div>
+                  </label>
+                </div>
+
+                <div className="flex items-center justify-end gap-3 pt-4 border-t border-surface-border">
+                  <button
+                    type="button"
+                    onClick={() => setIsModalOpen(false)}
+                    className="px-4 py-2 rounded-xl text-silver-300 hover:bg-surface-border"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    className="px-5 py-2 rounded-xl font-bold bg-gold-500 text-black hover:bg-gold-400 transition-colors disabled:opacity-50 shadow-[0_0_12px_rgba(245,158,11,0.3)]"
+                  >
+                    {saving ? "Saving..." : "Save Plan"}
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
     </div>
   );
 }
