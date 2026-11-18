@@ -138,7 +138,7 @@ export default function ClientDashboardPage() {
               Welcome back, {data?.user?.name || "Member"}
             </h1>
             <p className="text-sm text-silver-400 mt-1 max-w-xl">
-              Complete your daily YouTube watch assignments to receive instant wallet rewards and compound your capital returns.
+              Complete your daily YouTube watch assignments to receive instant wallet rewards and maximize your daily earnings.
             </p>
           </div>
 
@@ -349,9 +349,9 @@ export default function ClientDashboardPage() {
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-silver-400">Principal Return:</span>
+                    <span className="text-silver-400">Duration:</span>
                     <span className="font-semibold text-white">
-                      {primarySub.plan.returnPrincipal ? "100% Refunded" : "No"}
+                      {primarySub.plan.durationDays} Days
                     </span>
                   </div>
                 </div>

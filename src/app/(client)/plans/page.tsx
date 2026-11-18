@@ -170,7 +170,7 @@ export default function ClientPlansPage() {
           Select Your Daily Earning Plan
         </h1>
         <p className="text-sm text-silver-400">
-          Subscribe to a package, complete verified YouTube video tasks every day, and claim your capital with 100% principal return upon maturity.
+          Subscribe to an earning plan, watch short partner videos every day, and withdraw your daily earnings directly to your wallet.
         </p>
       </div>
 
@@ -220,7 +220,7 @@ export default function ClientPlansPage() {
                     <div className="text-3xl sm:text-4xl font-extrabold text-gold-400 tabular-nums">
                       {formatPKR(p.price)}
                     </div>
-                    <p className="text-xs text-silver-400 mt-1">One-time capital deposit</p>
+                    <p className="text-xs text-silver-400 mt-1">One-time plan activation</p>
                   </div>
 
                   <div className="space-y-3 py-5 text-xs text-silver-300">
@@ -242,13 +242,6 @@ export default function ClientPlansPage() {
                       <span className="text-silver-400">Total Profit Return:</span>
                       <span className="font-extrabold text-white tabular-nums">
                         {formatPKR(totalCycleProfit)}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-silver-400">Principal Capital:</span>
-                      <span className="font-semibold text-emerald-400 flex items-center gap-1">
-                        <Check className="w-3.5 h-3.5" />
-                        {p.returnPrincipal ? "100% Refunded at Maturity" : "Non-refundable"}
                       </span>
                     </div>
                   </div>

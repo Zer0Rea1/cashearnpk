@@ -84,7 +84,7 @@ model Plan {
   dailyTasks      Int
   rewardPerTask   Decimal        @db.Decimal(12, 2)
   durationDays    Int
-  returnPrincipal Boolean        @default(true)
+  returnPrincipal Boolean        @default(false)
   isActive        Boolean        @default(true)
   subscriptions   Subscription[]
   createdAt       DateTime       @default(now())

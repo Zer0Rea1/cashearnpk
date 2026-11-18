@@ -62,7 +62,7 @@ export default function AdminPlansPage() {
       dailyTasks: 5,
       rewardPerTask: 50,
       durationDays: 30,
-      returnPrincipal: true,
+      returnPrincipal: false,
       isActive: true,
     });
     setIsModalOpen(true);
@@ -235,18 +235,6 @@ export default function AdminPlansPage() {
                       <span className="font-bold text-white">{formatPKR(totalCycleProfit)}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-silver-400">Principal Return:</span>
-                      <span className="font-semibold text-white">
-                        {p.returnPrincipal ? (
-                          <span className="text-emerald-400 flex items-center gap-1">
-                            <Check className="w-3.5 h-3.5" /> 100% Refunded
-                          </span>
-                        ) : (
-                          <span className="text-silver-500">Non-refundable</span>
-                        )}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
                       <span className="text-silver-400">Subscribers:</span>
                       <span className="font-semibold text-white font-mono">
                         {p._count?.subscriptions || 0} enrolled
@@ -359,21 +347,6 @@ export default function AdminPlansPage() {
               </div>
 
               <div className="pt-2 space-y-3">
-                <label className="flex items-center gap-3 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={editingPlan.returnPrincipal ?? true}
-                    onChange={(e) => setEditingPlan({ ...editingPlan, returnPrincipal: e.target.checked })}
-                    className="w-4 h-4 rounded accent-gold-500"
-                  />
-                  <div>
-                    <div className="font-semibold text-white">Return Principal at Expiration</div>
-                    <div className="text-[11px] text-silver-400">
-                      Refund the original deposit amount back to user wallet when cycle ends.
-                    </div>
-                  </div>
-                </label>
-
                 <label className="flex items-center gap-3 cursor-pointer">
                   <input
                     type="checkbox"

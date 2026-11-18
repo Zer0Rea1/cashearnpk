@@ -81,7 +81,7 @@ export default function HomePage() {
 
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-300 text-xs font-semibold mb-6 shadow-sm shadow-amber-500/20">
             <Zap className="w-3.5 h-3.5 text-amber-400" />
-            <span>Watch Short Videos Daily • 100% Capital Return Guaranteed</span>
+            <span>Watch Short Videos Daily • Guaranteed Daily Profits</span>
           </div>
 
           <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-white mb-6 leading-tight">
@@ -142,10 +142,10 @@ export default function HomePage() {
                 <TrendingUp className="w-5 h-5" />
               </div>
               <h3 className="text-white font-semibold text-base mb-1">
-                100% Capital Refund
+                Predictable Daily Profit
               </h3>
               <p className="text-slate-400 text-sm leading-relaxed">
-                Your initial deposit is 100% protected and automatically returned in full to your wallet at the end of each plan cycle.
+                Earn daily rewards directly credited to your wallet each time you complete videos, with clear, steady returns.
               </p>
             </div>
           </div>

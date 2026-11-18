@@ -52,7 +52,7 @@ export async function POST(request: Request) {
         dailyTasks: Number(dailyTasks),
         rewardPerTask: Number(rewardPerTask),
         durationDays: Number(durationDays),
-        returnPrincipal: returnPrincipal ?? true,
+        returnPrincipal: returnPrincipal ?? false,
         isActive: isActive ?? true,
       },
     });

@@ -126,7 +126,7 @@ async function main() {
       dailyTasks: 2,
       rewardPerTask: 50.0,
       durationDays: 30,
-      returnPrincipal: true,
+      returnPrincipal: false,
       isActive: true,
     },
     {
@@ -135,7 +135,7 @@ async function main() {
       dailyTasks: 4,
       rewardPerTask: 75.0,
       durationDays: 30,
-      returnPrincipal: true,
+      returnPrincipal: false,
       isActive: true,
     },
     {
@@ -144,7 +144,7 @@ async function main() {
       dailyTasks: 8,
       rewardPerTask: 85.0,
       durationDays: 30,
-      returnPrincipal: true,
+      returnPrincipal: false,
       isActive: true,
     },
   ];
