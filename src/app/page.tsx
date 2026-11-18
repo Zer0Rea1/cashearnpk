@@ -37,7 +37,7 @@ export default function HomePage() {
             </div>
             <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-semibold rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300">
               <Sparkles className="w-3 h-3 text-amber-400" />
-              v1.0 Live
+              Official Platform
             </span>
           </Link>
 
@@ -81,18 +81,18 @@ export default function HomePage() {
 
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-300 text-xs font-semibold mb-6 shadow-sm shadow-amber-500/20">
             <Zap className="w-3.5 h-3.5 text-amber-400" />
-            <span>Verified YouTube Watch Tasks • High-Yield ROI Compounding</span>
+            <span>Watch Short Videos Daily • 100% Capital Return Guaranteed</span>
           </div>
 
           <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-white mb-6 leading-tight">
-            High-Yield ROI Powered by{" "}
+            Earn Daily Profits Watching{" "}
             <span className="bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 bg-clip-text text-transparent">
-              Verified Daily Tasks
+              Simple Video Ads
             </span>
           </h1>
 
           <p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto mb-10 leading-relaxed font-normal">
-            Deposit securely, activate curated investment tiers, complete interactive video tasks daily, and enjoy seamless ledger withdrawals with platinum-grade security.
+            Choose your earning plan, watch short partner videos every day, and withdraw your earnings directly to your EasyPaisa, JazzCash, or bank account with complete peace of mind.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -107,21 +107,21 @@ export default function HomePage() {
               href="/dashboard"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-slate-900/90 border border-slate-700/80 hover:border-amber-500/40 text-slate-200 font-semibold text-base hover:bg-slate-850 hover:text-white transition-all"
             >
-              Client Dashboard
+              Member Dashboard
             </Link>
           </div>
 
-          {/* Quick Metrics Bento in Gold & Platinum */}
+          {/* Value Propositions Bento */}
           <div className="mt-16 grid grid-cols-1 sm:grid-cols-3 gap-4 text-left">
             <div className="p-6 rounded-2xl bg-[#0D111A]/90 border border-[#1A2233] hover:border-amber-500/30 transition-all backdrop-blur-sm group">
               <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-center text-amber-400 mb-4 group-hover:scale-105 transition-transform">
                 <Youtube className="w-5 h-5" />
               </div>
               <h3 className="text-white font-semibold text-base mb-1">
-                Anti-Cheat Task Engine
+                Easy Daily Video Tasks
               </h3>
               <p className="text-slate-400 text-sm leading-relaxed">
-                HMAC-signed session tokens and verified wall-clock watch timers with browser visibility detection.
+                Watch quick 30-second promotional videos right from your phone or laptop to earn instant daily cash rewards.
               </p>
             </div>
 
@@ -130,10 +130,10 @@ export default function HomePage() {
                 <ShieldCheck className="w-5 h-5" />
               </div>
               <h3 className="text-white font-semibold text-base mb-1">
-                Atomic Balance Ledger
+                Fast &amp; Direct Withdrawals
               </h3>
               <p className="text-slate-400 text-sm leading-relaxed">
-                Prisma-backed transactions, decimal precision arithmetic, and immutable audit trail.
+                Enjoy hassle-free payouts sent directly to your EasyPaisa, JazzCash, or bank account whenever you request.
               </p>
             </div>
 
@@ -142,10 +142,10 @@ export default function HomePage() {
                 <TrendingUp className="w-5 h-5" />
               </div>
               <h3 className="text-white font-semibold text-base mb-1">
-                Guaranteed Principal Return
+                100% Capital Refund
               </h3>
               <p className="text-slate-400 text-sm leading-relaxed">
-                Automated cron expiration returning plan capital upon duration maturity directly into your wallet.
+                Your initial deposit is 100% protected and automatically returned in full to your wallet at the end of each plan cycle.
               </p>
             </div>
           </div>
@@ -165,16 +165,16 @@ export default function HomePage() {
                 className="object-cover"
               />
             </div>
-            <p>© {new Date().getFullYear()} Promo Hive Inc. All rights reserved.</p>
+            <p>© {new Date().getFullYear()} Promo Hive. All rights reserved.</p>
           </div>
           <div className="flex items-center gap-6 text-slate-400">
             <span className="flex items-center gap-1.5">
               <CheckCircle2 className="w-3.5 h-3.5 text-amber-400" />
-              PostgreSQL & Supabase
+              Verified Daily Rewards
             </span>
             <span className="flex items-center gap-1.5">
               <CheckCircle2 className="w-3.5 h-3.5 text-amber-400" />
-              WebP Compressed Storage
+              EasyPaisa &amp; JazzCash Supported
             </span>
           </div>
         </div>
