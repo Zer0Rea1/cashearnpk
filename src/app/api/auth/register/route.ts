@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import prisma from "@/lib/prisma";
 
 export async function POST(request: Request) {
@@ -63,23 +64,35 @@ export async function POST(request: Request) {
       }
     }
 
-    // 4. Sign up with Supabase Auth
-    const supabase = await createClient();
-    const { data: authData, error: authError } = await supabase.auth.signUp({
-      email: cleanEmail,
-      password,
-      options: {
-        data: {
+    // 4. Create user directly with Supabase Admin Client
+    // This auto-confirms the email (email_confirm: true) and skips sending emails,
+    // which completely prevents the Supabase "email rate limit exceeded" error.
+    const supabaseAdmin = createAdminClient();
+    const { data: authData, error: authError } =
+      await supabaseAdmin.auth.admin.createUser({
+        email: cleanEmail,
+        password,
+        email_confirm: true,
+        user_metadata: {
           name: name.trim(),
           phone: cleanPhone,
         },
-      },
-    });
+      });
 
     if (authError || !authData.user) {
+      const msg = authError?.message || "Registration failed with Supabase Auth.";
+      const isDuplicate =
+        msg.toLowerCase().includes("already") ||
+        msg.toLowerCase().includes("exists") ||
+        msg.toLowerCase().includes("registered");
+
       return NextResponse.json(
-        { error: authError?.message || "Registration failed with Supabase Auth." },
-        { status: 400 }
+        {
+          error: isDuplicate
+            ? "An account with this email already exists. Please sign in."
+            : msg,
+        },
+        { status: isDuplicate ? 409 : 400 }
       );
     }
 
@@ -117,11 +130,23 @@ export async function POST(request: Request) {
       },
     });
 
+    // 6. Sign in with SSR client to establish session cookies for seamless client login
+    const supabase = await createClient();
+    const { data: signInData, error: signInError } =
+      await supabase.auth.signInWithPassword({
+        email: cleanEmail,
+        password,
+      });
+
+    if (signInError) {
+      console.warn("[AUTO_SIGNIN_AFTER_REGISTER_WARN]", signInError);
+    }
+
     return NextResponse.json(
       {
         success: true,
         user,
-        session: authData.session,
+        session: signInData?.session || null,
       },
       { status: 201 }
     );
