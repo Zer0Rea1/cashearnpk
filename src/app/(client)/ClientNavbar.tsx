@@ -16,6 +16,7 @@ import {
   ShieldCheck,
   User as UserIcon,
   CreditCard,
+  Settings,
 } from "lucide-react";
 
 interface ClientNavbarProps {
@@ -59,6 +60,7 @@ export default function ClientNavbar({
     { label: "Task Arena", href: "/tasks", icon: PlaySquare, highlight: true },
     { label: "Investment Plans", href: "/plans", icon: Layers },
     { label: "My Wallet", href: "/wallet", icon: Wallet },
+    { label: "Settings", href: "/settings", icon: Settings },
   ];
 
   const handleLogout = async () => {
@@ -158,11 +160,16 @@ export default function ClientNavbar({
           </Link>
 
           {/* Member Name */}
-          <div className="px-3 py-1.5 rounded-xl bg-surface-border/50 border border-surface-border text-xs">
+          <Link
+            href="/settings"
+            className="px-3 py-1.5 rounded-xl bg-surface-border/50 hover:bg-surface-border border border-surface-border text-xs transition-colors flex items-center gap-1.5"
+            title="Account & Settings"
+          >
             <span className="font-semibold text-white truncate max-w-[120px] block">
               {userName || "Member"}
             </span>
-          </div>
+            <Settings className="w-3.5 h-3.5 text-silver-400 hover:text-gold-400" />
+          </Link>
 
           {/* Sign Out Button */}
           <button

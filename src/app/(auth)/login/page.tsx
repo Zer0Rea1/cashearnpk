@@ -4,22 +4,36 @@ import { useState, Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowRight, Eye, EyeOff, Lock, Mail, ShieldAlert } from "lucide-react";
+import {
+  ArrowRight,
+  Eye,
+  EyeOff,
+  Lock,
+  Mail,
+  RefreshCw,
+  ShieldAlert,
+} from "lucide-react";
 
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectPath = searchParams.get("redirect") || "/dashboard";
+  const urlError = searchParams.get("error");
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState(urlError || "");
+  const [isUnconfirmed, setIsUnconfirmed] = useState(false);
+  const [isResending, setIsResending] = useState(false);
+  const [resendStatus, setResendStatus] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage("");
+    setIsUnconfirmed(false);
+    setResendStatus(null);
     setIsLoading(true);
 
     try {
@@ -33,6 +47,9 @@ function LoginForm() {
 
       if (!res.ok) {
         setErrorMessage(data.error || "Login failed. Please verify your credentials.");
+        if (data.unconfirmed) {
+          setIsUnconfirmed(true);
+        }
         setIsLoading(false);
         return;
       }
@@ -46,6 +63,29 @@ function LoginForm() {
     } catch {
       setErrorMessage("Network error occurred. Please try again.");
       setIsLoading(false);
+    }
+  };
+
+  const handleResend = async () => {
+    if (!email) return;
+    setIsResending(true);
+    setResendStatus(null);
+    try {
+      const res = await fetch("/api/auth/resend-verification", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim().toLowerCase() }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setResendStatus("Verification email resent! Please check your inbox and spam folder.");
+      } else {
+        setResendStatus(data.error || "Failed to resend. Please try again.");
+      }
+    } catch {
+      setResendStatus("Network error occurred. Please try again.");
+    } finally {
+      setIsResending(false);
     }
   };
 
@@ -81,9 +121,27 @@ function LoginForm() {
 
       {/* Error Alert */}
       {errorMessage && (
-        <div className="mb-6 p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 flex items-start gap-3 text-red-400 text-sm animate-in fade-in">
-          <ShieldAlert className="w-5 h-5 flex-shrink-0 mt-0.5" />
-          <span>{errorMessage}</span>
+        <div className="mb-6 p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-sm animate-in fade-in space-y-2">
+          <div className="flex items-start gap-3">
+            <ShieldAlert className="w-5 h-5 flex-shrink-0 mt-0.5" />
+            <span>{errorMessage}</span>
+          </div>
+          {isUnconfirmed && (
+            <div className="pt-2 border-t border-red-500/20 flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={handleResend}
+                disabled={isResending}
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 hover:bg-amber-500/25 text-xs font-semibold transition-all disabled:opacity-50"
+              >
+                <RefreshCw className={`w-3 h-3 ${isResending ? "animate-spin" : ""}`} />
+                {isResending ? "Resending..." : "Resend Verification Email"}
+              </button>
+              {resendStatus && (
+                <p className="text-xs text-amber-300 font-medium">{resendStatus}</p>
+              )}
+            </div>
+          )}
         </div>
       )}
 
@@ -109,9 +167,17 @@ function LoginForm() {
         </div>
 
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-            Password
-          </label>
+          <div className="flex items-center justify-between mb-1.5">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300">
+              Password
+            </label>
+            <Link
+              href="/forgot-password"
+              className="text-xs text-amber-400 hover:text-amber-300 font-medium transition-colors"
+            >
+              Forgot password?
+            </Link>
+          </div>
           <div className="relative">
             <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
               <Lock className="w-4 h-4" />

@@ -15,8 +15,12 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith("/dashboard") ||
     pathname.startsWith("/plans") ||
     pathname.startsWith("/tasks") ||
-    pathname.startsWith("/wallet");
-  const isAuthPage = pathname === "/login" || pathname === "/register";
+    pathname.startsWith("/wallet") ||
+    pathname.startsWith("/settings");
+  const isAuthPage =
+    pathname === "/login" ||
+    pathname === "/register" ||
+    pathname === "/forgot-password";
 
   // 2. Guard Admin API routes
   if (isAdminApiRoute) {
@@ -74,7 +78,9 @@ export const config = {
     "/plans/:path*",
     "/tasks/:path*",
     "/wallet/:path*",
+    "/settings/:path*",
     "/login",
     "/register",
+    "/forgot-password",
   ],
 };

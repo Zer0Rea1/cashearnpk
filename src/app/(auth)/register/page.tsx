@@ -6,11 +6,14 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowRight,
+  CheckCircle2,
   Eye,
   EyeOff,
   Lock,
   Mail,
+  MailCheck,
   Phone,
+  RefreshCw,
   ShieldAlert,
   User,
   Users,
@@ -30,6 +33,12 @@ function RegisterForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+
+  // Verification state
+  const [isVerificationSent, setIsVerificationSent] = useState(false);
+  const [registeredEmail, setRegisteredEmail] = useState("");
+  const [isResending, setIsResending] = useState(false);
+  const [resendStatus, setResendStatus] = useState<string | null>(null);
 
   useEffect(() => {
     if (refParam) {
@@ -63,6 +72,14 @@ function RegisterForm() {
         return;
       }
 
+      // If email verification is required by Supabase
+      if (data.requiresVerification) {
+        setRegisteredEmail(email.trim().toLowerCase());
+        setIsVerificationSent(true);
+        setIsLoading(false);
+        return;
+      }
+
       router.push(redirectPath);
       router.refresh();
     } catch {
@@ -70,6 +87,78 @@ function RegisterForm() {
       setIsLoading(false);
     }
   };
+
+  const handleResendVerification = async () => {
+    if (!registeredEmail) return;
+    setIsResending(true);
+    setResendStatus(null);
+    try {
+      const res = await fetch("/api/auth/resend-verification", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: registeredEmail }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setResendStatus("Verification email resent! Please check your inbox and spam folder.");
+      } else {
+        setResendStatus(data.error || "Failed to resend email. Please try again.");
+      }
+    } catch {
+      setResendStatus("Network error. Please try again.");
+    } finally {
+      setIsResending(false);
+    }
+  };
+
+  if (isVerificationSent) {
+    return (
+      <div className="w-full max-w-md p-6 sm:p-8 rounded-2xl bg-[#0D111A]/95 border border-amber-500/40 shadow-2xl backdrop-blur-xl text-center space-y-6">
+        <div className="w-16 h-16 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 shadow-lg shadow-amber-500/20">
+          <MailCheck className="w-8 h-8" />
+        </div>
+
+        <div>
+          <h2 className="text-2xl font-bold text-white tracking-tight">Verify Your Email</h2>
+          <p className="text-sm text-slate-300 mt-2 leading-relaxed">
+            We sent a verification link to:
+          </p>
+          <div className="mt-1 font-mono text-sm font-semibold text-amber-400 bg-amber-500/10 px-3 py-1.5 rounded-lg border border-amber-500/20 inline-block">
+            {registeredEmail}
+          </div>
+          <p className="text-xs text-slate-400 mt-3 leading-relaxed">
+            Please check your inbox (and spam or junk folder) and click the link to confirm your email and activate your account.
+          </p>
+        </div>
+
+        {resendStatus && (
+          <div className="p-3 rounded-xl bg-slate-900 border border-slate-700 text-xs text-amber-300">
+            {resendStatus}
+          </div>
+        )}
+
+        <div className="space-y-3 pt-2">
+          <button
+            type="button"
+            onClick={handleResendVerification}
+            disabled={isResending}
+            className="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-amber-500/40 text-slate-200 font-semibold text-xs flex items-center justify-center gap-2 transition-all disabled:opacity-50"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${isResending ? "animate-spin" : ""}`} />
+            {isResending ? "Resending..." : "Resend Verification Email"}
+          </button>
+
+          <Link
+            href="/login"
+            className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-md shadow-amber-500/25"
+          >
+            Go to Sign In
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full max-w-md p-6 sm:p-8 rounded-2xl bg-[#0D111A]/95 border border-[#1A2233] shadow-2xl backdrop-blur-xl">
@@ -124,7 +213,7 @@ function RegisterForm() {
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Asad Khan"
+              placeholder="John Doe"
               className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 text-slate-100 placeholder:text-slate-500 text-sm outline-none transition-all"
             />
           </div>
@@ -151,7 +240,7 @@ function RegisterForm() {
 
         <div>
           <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">
-            Phone Number (EasyPaisa / JazzCash)
+            Phone Number
           </label>
           <div className="relative">
             <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">

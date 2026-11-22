@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
 import prisma from "@/lib/prisma";
 
 export async function POST(request: Request) {
@@ -40,7 +39,7 @@ export async function POST(request: Request) {
     const cleanEmail = email.trim().toLowerCase();
     const cleanPhone = phone.trim();
 
-    // 2. Check for duplicate phone in Prisma
+    // 2. Check for duplicate phone or email in Prisma
     const existingPhone = await prisma.user.findUnique({
       where: { phone: cleanPhone },
     });
@@ -48,6 +47,17 @@ export async function POST(request: Request) {
     if (existingPhone) {
       return NextResponse.json(
         { error: "An account with this phone number already exists." },
+        { status: 409 }
+      );
+    }
+
+    const existingEmail = await prisma.user.findUnique({
+      where: { email: cleanEmail },
+    });
+
+    if (existingEmail) {
+      return NextResponse.json(
+        { error: "An account with this email already exists. Please sign in." },
         { status: 409 }
       );
     }
@@ -64,20 +74,24 @@ export async function POST(request: Request) {
       }
     }
 
-    // 4. Create user directly with Supabase Admin Client
-    // This auto-confirms the email (email_confirm: true) and skips sending emails,
-    // which completely prevents the Supabase "email rate limit exceeded" error.
-    const supabaseAdmin = createAdminClient();
-    const { data: authData, error: authError } =
-      await supabaseAdmin.auth.admin.createUser({
-        email: cleanEmail,
-        password,
-        email_confirm: true,
-        user_metadata: {
+    // 4. Sign up with Supabase Auth (sends verification email via custom SMTP)
+    const supabase = await createClient();
+    const origin =
+      request.headers.get("origin") ||
+      process.env.NEXT_PUBLIC_APP_URL ||
+      "https://promohive-swart.vercel.app";
+
+    const { data: authData, error: authError } = await supabase.auth.signUp({
+      email: cleanEmail,
+      password,
+      options: {
+        data: {
           name: name.trim(),
           phone: cleanPhone,
         },
-      });
+        emailRedirectTo: `${origin}/auth/callback?next=/dashboard`,
+      },
+    });
 
     if (authError || !authData.user) {
       const msg = authError?.message || "Registration failed with Supabase Auth.";
@@ -130,23 +144,16 @@ export async function POST(request: Request) {
       },
     });
 
-    // 6. Sign in with SSR client to establish session cookies for seamless client login
-    const supabase = await createClient();
-    const { data: signInData, error: signInError } =
-      await supabase.auth.signInWithPassword({
-        email: cleanEmail,
-        password,
-      });
-
-    if (signInError) {
-      console.warn("[AUTO_SIGNIN_AFTER_REGISTER_WARN]", signInError);
-    }
+    // If session is null, Supabase requires email verification
+    const requiresVerification = !authData.session;
 
     return NextResponse.json(
       {
         success: true,
         user,
-        session: signInData?.session || null,
+        requiresVerification,
+        email: cleanEmail,
+        session: authData.session || null,
       },
       { status: 201 }
     );

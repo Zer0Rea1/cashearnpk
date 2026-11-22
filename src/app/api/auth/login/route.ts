@@ -25,9 +25,20 @@ export async function POST(request: Request) {
       });
 
     if (authError || !authData.user) {
+      const errMsg = authError?.message || "Invalid email or password.";
+      const isUnconfirmed =
+        errMsg.toLowerCase().includes("not confirmed") ||
+        errMsg.toLowerCase().includes("unconfirmed");
+
       return NextResponse.json(
-        { error: authError?.message || "Invalid email or password." },
-        { status: 401 }
+        {
+          error: isUnconfirmed
+            ? "Please verify your email address before logging in. Check your email inbox or spam folder."
+            : errMsg,
+          unconfirmed: isUnconfirmed,
+          email: cleanEmail,
+        },
+        { status: isUnconfirmed ? 403 : 401 }
       );
     }
 
