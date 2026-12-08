@@ -14,8 +14,14 @@ export async function PATCH(
     const task = await prisma.task.update({
       where: { id },
       data: {
-        ...(body.title !== undefined && { title: body.title }),
-        ...(body.youtubeUrl !== undefined && { youtubeUrl: body.youtubeUrl }),
+        ...(body.title !== undefined && { title: String(body.title).trim() }),
+        ...(body.youtubeUrl !== undefined && { youtubeUrl: String(body.youtubeUrl).trim() }),
+        ...(body.instructions !== undefined && {
+          instructions:
+            typeof body.instructions === "string" && body.instructions.trim()
+              ? body.instructions.trim()
+              : null,
+        }),
         ...(body.durationSec !== undefined && { durationSec: Number(body.durationSec) }),
         ...(body.isActive !== undefined && { isActive: Boolean(body.isActive) }),
       },

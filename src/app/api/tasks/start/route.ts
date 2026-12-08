@@ -3,7 +3,7 @@ import prisma from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { getPKTDateString } from "@/lib/date";
 import { signTaskSessionToken } from "@/lib/taskToken";
-import { SubStatus } from "@prisma/client";
+import { SubStatus, TxStatus } from "@prisma/client";
 
 export async function POST(request: Request) {
   try {
@@ -37,6 +37,7 @@ export async function POST(request: Request) {
       where: {
         userId: user.id,
         completedDate: today,
+        status: { in: [TxStatus.PENDING, TxStatus.APPROVED] },
       },
     });
 
@@ -47,7 +48,7 @@ export async function POST(request: Request) {
       );
     }
 
-    // 2. Verify task existence and check if already completed today
+    // 2. Verify task existence and check if already submitted/approved today
     const task = await prisma.task.findUnique({
       where: { id: taskId },
     });
@@ -59,7 +60,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const alreadyDone = await prisma.taskLog.findUnique({
+    const existingLog = await prisma.taskLog.findUnique({
       where: {
         userId_taskId_completedDate: {
           userId: user.id,
@@ -69,9 +70,9 @@ export async function POST(request: Request) {
       },
     });
 
-    if (alreadyDone) {
+    if (existingLog && existingLog.status !== TxStatus.REJECTED) {
       return NextResponse.json(
-        { error: "You have already completed this task today" },
+        { error: "You have already submitted or completed this task today" },
         { status: 400 }
       );
     }
@@ -89,6 +90,7 @@ export async function POST(request: Request) {
       durationSec: task.durationSec,
       youtubeUrl: task.youtubeUrl,
       title: task.title,
+      instructions: task.instructions,
     });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Failed to start task";

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { getPKTDateString } from "@/lib/date";
-import { SubStatus } from "@prisma/client";
+import { SubStatus, TxStatus } from "@prisma/client";
 
 export async function GET() {
   try {
@@ -52,6 +52,7 @@ export async function GET() {
           where: {
             userId: user.id,
             completedDate: today,
+            status: { in: [TxStatus.PENDING, TxStatus.APPROVED] },
           },
         }),
         prisma.transaction.findMany({

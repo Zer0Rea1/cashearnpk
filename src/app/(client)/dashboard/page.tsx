@@ -255,7 +255,7 @@ export default function ClientDashboardPage() {
                 <h3 className="font-bold text-white text-base">Today&apos;s Task Arena</h3>
                 <p className="text-xs text-silver-400">
                   {hasActivePlan
-                    ? "Watch short 30s partner ads to claim daily reward tokens."
+                    ? "Open daily tasks, upload proof screenshots, and earn once verified."
                     : "Subscribe to an active tier to begin earning today."}
                 </p>
               </div>

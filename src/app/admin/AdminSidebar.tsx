@@ -17,6 +17,7 @@ import {
   Menu,
   X,
   ExternalLink,
+  ClipboardCheck,
 } from "lucide-react";
 
 interface AdminSidebarProps {
@@ -28,9 +29,14 @@ export default function AdminSidebar({ adminEmail, adminName }: AdminSidebarProp
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [stats, setStats] = useState<{ pendingDeposits: number; pendingWithdrawals: number }>({
+  const [stats, setStats] = useState<{
+    pendingDeposits: number;
+    pendingWithdrawals: number;
+    pendingTaskProofs: number;
+  }>({
     pendingDeposits: 0,
     pendingWithdrawals: 0,
+    pendingTaskProofs: 0,
   });
 
   useEffect(() => {
@@ -42,6 +48,7 @@ export default function AdminSidebar({ adminEmail, adminName }: AdminSidebarProp
           setStats({
             pendingDeposits: data.pendingDepositsCount || 0,
             pendingWithdrawals: data.pendingWithdrawalsCount || 0,
+            pendingTaskProofs: data.pendingTaskProofsCount || 0,
           });
         }
       } catch {
@@ -68,6 +75,13 @@ export default function AdminSidebar({ adminEmail, adminName }: AdminSidebarProp
       icon: ArrowUpFromLine,
       badge: stats.pendingWithdrawals,
       badgeColor: "bg-amber-400 text-black",
+    },
+    {
+      label: "Task Proofs",
+      href: "/admin/task-proofs",
+      icon: ClipboardCheck,
+      badge: stats.pendingTaskProofs,
+      badgeColor: "bg-emerald-400 text-black",
     },
     { label: "Plans", href: "/admin/plans", icon: Layers },
     { label: "Tasks", href: "/admin/tasks", icon: PlaySquare },

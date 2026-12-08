@@ -68,12 +68,12 @@ async function compressImage(
 /**
  * Validates, compresses, and uploads a file to Supabase Storage (or local fallback).
  * @param file Uploaded File / Blob
- * @param folder "deposits" | "payouts"
+ * @param folder "deposits" | "payouts" | "tasks"
  * @returns Public URL of uploaded image
  */
 export async function saveUpload(
   file: File,
-  folder: "deposits" | "payouts"
+  folder: "deposits" | "payouts" | "tasks"
 ): Promise<string> {
   // 1. Validate file size (<= 5MB)
   if (file.size > MAX_FILE_SIZE) {

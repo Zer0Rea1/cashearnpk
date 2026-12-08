@@ -107,24 +107,29 @@ model Subscription {
 }
 
 model Task {
-  id          String    @id @default(cuid())
-  title       String
-  youtubeUrl  String
-  durationSec Int       @default(30)
-  isActive    Boolean   @default(true)
-  taskLogs    TaskLog[]
-  createdAt   DateTime  @default(now())
+  id           String    @id @default(cuid())
+  title        String
+  youtubeUrl   String
+  instructions String?
+  durationSec  Int       @default(30)
+  isActive     Boolean   @default(true)
+  taskLogs     TaskLog[]
+  createdAt    DateTime  @default(now())
 }
 
 model TaskLog {
-  id            String   @id @default(cuid())
+  id            String    @id @default(cuid())
   userId        String
-  user          User     @relation(fields: [userId], references: [id])
+  user          User      @relation(fields: [userId], references: [id])
   taskId        String
-  task          Task     @relation(fields: [taskId], references: [id])
-  completedDate String   // Format: "YYYY-MM-DD" in Asia/Karachi
-  rewardAmount  Decimal  @db.Decimal(12, 2)
-  createdAt     DateTime @default(now())
+  task          Task      @relation(fields: [taskId], references: [id])
+  completedDate String    // Format: "YYYY-MM-DD" in Asia/Karachi
+  rewardAmount  Decimal   @db.Decimal(12, 2)
+  status        TxStatus  @default(APPROVED)
+  proofUrl      String?
+  adminNote     String?
+  reviewedAt    DateTime?
+  createdAt     DateTime  @default(now())
 
   @@unique([userId, taskId, completedDate])
 }

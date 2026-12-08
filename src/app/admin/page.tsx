@@ -15,6 +15,7 @@ import {
   RefreshCw,
   Clock,
   ArrowRight,
+  ClipboardCheck,
 } from "lucide-react";
 
 interface StatsData {
@@ -22,6 +23,7 @@ interface StatsData {
   pendingDepositsAmount: number;
   pendingWithdrawalsCount: number;
   pendingWithdrawalsAmount: number;
+  pendingTaskProofsCount: number;
   activeSubscriptionsCount: number;
   totalUsersCount: number;
   totalDepositsApproved: number;
@@ -88,8 +90,8 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Action Required Banners */}
-      {stats && (stats.pendingDepositsCount > 0 || stats.pendingWithdrawalsCount > 0) && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {stats && (stats.pendingDepositsCount > 0 || stats.pendingWithdrawalsCount > 0 || stats.pendingTaskProofsCount > 0) && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {stats.pendingDepositsCount > 0 && (
             <div className="p-4 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -135,6 +137,31 @@ export default function AdminDashboardPage() {
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-400 text-black text-xs font-bold hover:bg-amber-300 transition-colors shadow-[0_0_12px_rgba(251,191,36,0.3)]"
               >
                 <span>Process</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          )}
+
+          {stats.pendingTaskProofsCount > 0 && (
+            <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 rounded-lg bg-emerald-500/20 text-emerald-400">
+                  <ClipboardCheck className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="font-semibold text-white text-sm">
+                    {stats.pendingTaskProofsCount} Task Proof{stats.pendingTaskProofsCount > 1 ? "s" : ""} Pending Review
+                  </h4>
+                  <p className="text-xs text-silver-400">
+                    Verify screenshots &amp; pay users
+                  </p>
+                </div>
+              </div>
+              <Link
+                href="/admin/task-proofs"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-400 text-black text-xs font-bold hover:bg-emerald-300 transition-colors shadow-[0_0_12px_rgba(52,211,153,0.3)]"
+              >
+                <span>Review</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
@@ -326,10 +353,10 @@ export default function AdminDashboardPage() {
               </div>
               <div>
                 <div className="text-sm font-semibold text-white group-hover:text-red-400 transition-colors">
-                  Daily Tasks Arena
+                  Daily Tasks Library
                 </div>
                 <div className="text-xs text-silver-400 mt-0.5">
-                  Add/update YouTube watch videos
+                  Add task links, instructions &amp; timers
                 </div>
               </div>
             </Link>

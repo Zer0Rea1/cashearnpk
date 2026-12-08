@@ -13,6 +13,7 @@ export async function GET() {
     const [
       pendingDeposits,
       pendingWithdrawals,
+      pendingTaskProofsCount,
       activeSubscriptionsCount,
       totalUsersCount,
       depositTxAggregate,
@@ -27,6 +28,9 @@ export async function GET() {
         where: { status: TxStatus.PENDING },
         _count: { id: true },
         _sum: { amount: true },
+      }),
+      prisma.taskLog.count({
+        where: { status: TxStatus.PENDING },
       }),
       prisma.subscription.count({
         where: { status: SubStatus.ACTIVE },
@@ -43,7 +47,7 @@ export async function GET() {
         _sum: { amount: true },
       }),
       prisma.taskLog.count({
-        where: { completedDate: today },
+        where: { completedDate: today, status: TxStatus.APPROVED },
       }),
     ]);
 
@@ -58,6 +62,7 @@ export async function GET() {
       pendingDepositsAmount,
       pendingWithdrawalsCount: pendingWithdrawals._count.id || 0,
       pendingWithdrawalsAmount: Number(pendingWithdrawals._sum.amount || 0),
+      pendingTaskProofsCount,
       activeSubscriptionsCount,
       totalUsersCount,
       totalDepositsApproved: Number(depositTxAggregate._sum.amount || 0),

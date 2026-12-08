@@ -3,22 +3,29 @@ import prisma from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { getPKTDateString } from "@/lib/date";
 import { verifyTaskSessionToken } from "@/lib/taskToken";
-import { SubStatus, TxStatus, TxType } from "@prisma/client";
+import { SubStatus, TxStatus } from "@prisma/client";
 
 export async function POST(request: Request) {
   try {
     const user = await requireUser();
-    const { token } = await request.json();
+    const { token, proofUrl } = await request.json();
 
     if (!token) {
       return NextResponse.json({ error: "Session token is required" }, { status: 400 });
+    }
+
+    if (!proofUrl || typeof proofUrl !== "string" || !proofUrl.trim()) {
+      return NextResponse.json(
+        { error: "Please upload a proof screenshot before submitting." },
+        { status: 400 }
+      );
     }
 
     // 1. Cryptographically verify task session token
     const payload = await verifyTaskSessionToken(token);
     if (!payload) {
       return NextResponse.json(
-        { error: "Invalid or expired task session token. Please re-watch the video." },
+        { error: "Invalid or expired task session token. Please restart the task." },
         { status: 400 }
       );
     }
@@ -30,14 +37,14 @@ export async function POST(request: Request) {
       );
     }
 
-    // 2. Anti-cheat elapsed watch time verification (allowing 2s tolerance for network latency)
+    // 2. Anti-cheat elapsed time verification (allowing 2s tolerance for network latency)
     const elapsedMs = Date.now() - payload.startedAt;
     const requiredMs = Math.max(0, (payload.requiredDurationSec - 2) * 1000);
 
     if (elapsedMs < requiredMs) {
       return NextResponse.json(
         {
-          error: `Watch time requirement not met. Elapsed: ${Math.floor(
+          error: `Timer requirement not met. Elapsed: ${Math.floor(
             elapsedMs / 1000
           )}s, Required: ${payload.requiredDurationSec}s.`,
         },
@@ -47,9 +54,8 @@ export async function POST(request: Request) {
 
     const today = getPKTDateString();
 
-    // 3. Atomic database transaction
+    // 3. Atomic database transaction: record PENDING proof submission (paid only after admin approval)
     const result = await prisma.$transaction(async (tx) => {
-      // Verify active subscription
       const activeSubs = await tx.subscription.findMany({
         where: {
           userId: user.id,
@@ -67,14 +73,14 @@ export async function POST(request: Request) {
         where: {
           userId: user.id,
           completedDate: today,
+          status: { in: [TxStatus.PENDING, TxStatus.APPROVED] },
         },
       });
 
       if (todayLogsCount >= totalQuota) {
-        throw new Error("Daily task quota already exhausted for today");
+        throw new Error("Daily task quota already reached for today");
       }
 
-      // Check task
       const task = await tx.task.findUnique({
         where: { id: payload.taskId },
       });
@@ -83,8 +89,7 @@ export async function POST(request: Request) {
         throw new Error("Task not found or is currently disabled");
       }
 
-      // Check uniqueness for today
-      const alreadyLogged = await tx.taskLog.findUnique({
+      const existingLog = await tx.taskLog.findUnique({
         where: {
           userId_taskId_completedDate: {
             userId: user.id,
@@ -94,59 +99,51 @@ export async function POST(request: Request) {
         },
       });
 
-      if (alreadyLogged) {
-        throw new Error("Task already completed and rewarded today");
+      if (existingLog && existingLog.status !== TxStatus.REJECTED) {
+        throw new Error("Task already submitted or completed today");
       }
 
       const rewardAmount = Number(activeSubs[0].plan.rewardPerTask);
 
-      // Create TaskLog
-      await tx.taskLog.create({
-        data: {
+      // Upsert allows re-submitting a task on the same day if a previous attempt was REJECTED
+      await tx.taskLog.upsert({
+        where: {
+          userId_taskId_completedDate: {
+            userId: user.id,
+            taskId: payload.taskId,
+            completedDate: today,
+          },
+        },
+        create: {
           userId: user.id,
           taskId: payload.taskId,
           completedDate: today,
           rewardAmount,
-        },
-      });
-
-      // Credit wallet
-      const updatedWallet = await tx.wallet.upsert({
-        where: { userId: user.id },
-        create: {
-          userId: user.id,
-          availableBalance: rewardAmount,
-          totalEarned: rewardAmount,
-          lockedWithdrawal: 0,
+          status: TxStatus.PENDING,
+          proofUrl: proofUrl.trim(),
         },
         update: {
-          availableBalance: { increment: rewardAmount },
-          totalEarned: { increment: rewardAmount },
-        },
-      });
-
-      // Record transaction
-      await tx.transaction.create({
-        data: {
-          userId: user.id,
-          type: TxType.TASK_REWARD,
-          amount: rewardAmount,
-          status: TxStatus.APPROVED,
-          description: `Task reward credited: "${task.title}"`,
+          rewardAmount,
+          status: TxStatus.PENDING,
+          proofUrl: proofUrl.trim(),
+          adminNote: null,
+          reviewedAt: null,
+          createdAt: new Date(),
         },
       });
 
       return {
         rewardAmount,
-        newBalance: Number(updatedWallet.availableBalance),
+        status: TxStatus.PENDING,
         tasksCompletedToday: todayLogsCount + 1,
         remainingToday: Math.max(0, totalQuota - (todayLogsCount + 1)),
+        message: "Proof submitted! Your reward will be credited once approved by admin.",
       };
     });
 
     return NextResponse.json(result);
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Failed to claim reward";
+    const message = err instanceof Error ? err.message : "Failed to submit task proof";
     const status = message === "UNAUTHORIZED" ? 401 : 400;
     return NextResponse.json({ error: message }, { status });
   }

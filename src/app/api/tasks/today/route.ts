@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { getPKTDateString } from "@/lib/date";
-import { SubStatus } from "@prisma/client";
+import { SubStatus, TxStatus } from "@prisma/client";
 
 export async function GET() {
   try {
@@ -26,28 +26,29 @@ export async function GET() {
         remainingQuota: 0,
         rewardPerTask: 0,
         availableTasks: [],
-        message: "No active investment plan. Subscribe to a plan to unlock daily video tasks.",
+        submissions: [],
+        message: "No active investment plan. Subscribe to a plan to unlock daily tasks.",
       });
     }
 
-    // Sum quotas and pick active reward
     const totalQuota = activeSubs.reduce((sum, s) => sum + s.plan.dailyTasks, 0);
     const rewardPerTask = Number(activeSubs[0].plan.rewardPerTask);
 
-    // 2. Fetch tasks completed by user today
-    const completedLogs = await prisma.taskLog.findMany({
+    // 2. Fetch today's non-rejected task logs (PENDING or APPROVED consume today's quota)
+    const todayActiveLogs = await prisma.taskLog.findMany({
       where: {
         userId: user.id,
         completedDate: today,
+        status: { in: [TxStatus.PENDING, TxStatus.APPROVED] },
       },
       select: { taskId: true },
     });
 
-    const completedTaskIds = new Set(completedLogs.map((l) => l.taskId));
-    const completedCount = completedLogs.length;
+    const completedTaskIds = new Set(todayActiveLogs.map((l) => l.taskId));
+    const completedCount = todayActiveLogs.length;
     const remainingQuota = Math.max(0, totalQuota - completedCount);
 
-    // 3. Fetch active tasks not yet completed today
+    // 3. Fetch active tasks not yet submitted/approved today
     const allActiveTasks = await prisma.task.findMany({
       where: { isActive: true },
       orderBy: { createdAt: "asc" },
@@ -57,6 +58,25 @@ export async function GET() {
       (t) => !completedTaskIds.has(t.id)
     );
 
+    // 4. Fetch recent submissions (today's + any pending) so user can track review status
+    const submissions = await prisma.taskLog.findMany({
+      where: {
+        userId: user.id,
+        OR: [{ completedDate: today }, { status: TxStatus.PENDING }],
+      },
+      include: {
+        task: {
+          select: {
+            id: true,
+            title: true,
+            youtubeUrl: true,
+          },
+        },
+      },
+      orderBy: { createdAt: "desc" },
+      take: 20,
+    });
+
     return NextResponse.json({
       hasActivePlan: true,
       planName: activeSubs.map((s) => s.plan.name).join(", "),
@@ -65,6 +85,7 @@ export async function GET() {
       totalQuota,
       remainingQuota,
       availableTasks,
+      submissions,
     });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Failed to load tasks";

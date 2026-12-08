@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import {
   PlaySquare,
   Plus,
@@ -10,13 +11,16 @@ import {
   Clock,
   ShieldAlert,
   X,
-  Eye,
+  ClipboardCheck,
+  FileText,
+  Link2,
 } from "lucide-react";
 
 interface TaskItem {
   id: string;
   title: string;
   youtubeUrl: string;
+  instructions?: string | null;
   durationSec: number;
   isActive: boolean;
   createdAt: string;
@@ -53,7 +57,6 @@ export default function AdminTasksPage() {
     fetchTasks();
   }, []);
 
-  // Helper to extract YouTube video ID for thumbnail preview
   const getYouTubeId = (url: string) => {
     try {
       const match = url.match(
@@ -69,6 +72,7 @@ export default function AdminTasksPage() {
     setEditingTask({
       title: "",
       youtubeUrl: "",
+      instructions: "",
       durationSec: 30,
       isActive: true,
     });
@@ -76,7 +80,7 @@ export default function AdminTasksPage() {
   };
 
   const openEditModal = (t: TaskItem) => {
-    setEditingTask({ ...t });
+    setEditingTask({ ...t, instructions: t.instructions || "" });
     setIsModalOpen(true);
   };
 
@@ -128,7 +132,7 @@ export default function AdminTasksPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Are you sure you want to delete this task? If users have completed it, it will be deactivated instead.")) return;
+    if (!confirm("Are you sure you want to delete this task? If users have submitted it, it will be deactivated instead.")) return;
     try {
       const res = await fetch(`/api/admin/tasks/${id}`, { method: "DELETE" });
       if (res.ok) {
@@ -145,21 +149,31 @@ export default function AdminTasksPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-surface-border">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
-            <PlaySquare className="w-6 h-6 text-red-500" />
+            <PlaySquare className="w-6 h-6 text-gold-400" />
             Daily Task Library
           </h1>
           <p className="text-sm text-silver-400 mt-1">
-            Manage verified YouTube video ads and minimum countdown timers for daily member task rewards.
+            Add task links, step-by-step instructions, and countdown timers. Users upload screenshot proof for your approval.
           </p>
         </div>
 
-        <button
-          onClick={openCreateModal}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gold-500 text-black text-xs font-bold hover:bg-gold-400 transition-colors shadow-[0_0_15px_rgba(245,158,11,0.3)]"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Add New Video Task</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Link
+            href="/admin/task-proofs"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-surface border border-surface-border text-silver-200 text-xs font-semibold hover:border-emerald-500/40 hover:text-emerald-400 transition-colors"
+          >
+            <ClipboardCheck className="w-4 h-4 text-emerald-400" />
+            <span>Review Task Proofs</span>
+          </Link>
+
+          <button
+            onClick={openCreateModal}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gold-500 text-black text-xs font-bold hover:bg-gold-400 transition-colors shadow-[0_0_15px_rgba(245,158,11,0.3)]"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Add New Task</span>
+          </button>
+        </div>
       </div>
 
       {errorMsg && (
@@ -175,10 +189,10 @@ export default function AdminTasksPage() {
           <table className="w-full text-left text-xs">
             <thead className="bg-background/80 text-silver-400 uppercase tracking-wider font-semibold border-b border-surface-border">
               <tr>
-                <th className="px-4 py-3">Video Preview</th>
-                <th className="px-4 py-3">Task Title &amp; URL</th>
-                <th className="px-4 py-3">Required Watch Time</th>
-                <th className="px-4 py-3">Total Completions</th>
+                <th className="px-4 py-3">Preview</th>
+                <th className="px-4 py-3">Task Title, Link &amp; Instructions</th>
+                <th className="px-4 py-3">Counter Timer</th>
+                <th className="px-4 py-3">Submissions</th>
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
@@ -188,13 +202,13 @@ export default function AdminTasksPage() {
                 <tr>
                   <td colSpan={6} className="px-4 py-12 text-center text-silver-400">
                     <Clock className="w-6 h-6 animate-spin mx-auto mb-2 text-gold-400" />
-                    Loading video task library...
+                    Loading task library...
                   </td>
                 </tr>
               ) : tasks.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-4 py-12 text-center text-silver-400">
-                    No tasks found. Add a YouTube video task to enable user earnings.
+                    No tasks found. Add a task link and instructions to enable user earnings.
                   </td>
                 </tr>
               ) : (
@@ -214,7 +228,7 @@ export default function AdminTasksPage() {
                               className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                             />
                           ) : (
-                            <PlaySquare className="w-6 h-6 text-silver-500" />
+                            <Link2 className="w-5 h-5 text-gold-400" />
                           )}
                           <a
                             href={task.youtubeUrl}
@@ -227,8 +241,8 @@ export default function AdminTasksPage() {
                         </div>
                       </td>
 
-                      {/* Title & URL */}
-                      <td className="px-4 py-3.5 max-w-xs">
+                      {/* Title, URL & Instructions */}
+                      <td className="px-4 py-3.5 max-w-sm">
                         <div className="font-semibold text-white truncate text-sm" title={task.title}>
                           {task.title}
                         </div>
@@ -241,6 +255,12 @@ export default function AdminTasksPage() {
                           <span className="truncate">{task.youtubeUrl}</span>
                           <ExternalLink className="w-3 h-3 flex-shrink-0" />
                         </a>
+                        {task.instructions && (
+                          <div className="mt-1.5 flex items-start gap-1 text-[11px] text-silver-300 bg-background/60 px-2 py-1 rounded border border-surface-border/60">
+                            <FileText className="w-3 h-3 text-gold-400 flex-shrink-0 mt-0.5" />
+                            <span className="line-clamp-2">{task.instructions}</span>
+                          </div>
+                        )}
                       </td>
 
                       {/* Duration */}
@@ -256,7 +276,7 @@ export default function AdminTasksPage() {
                         <div className="font-bold text-white tabular-nums">
                           {task._count?.taskLogs || 0}
                         </div>
-                        <div className="text-[10px] text-silver-500">all-time logs</div>
+                        <div className="text-[10px] text-silver-500">submissions</div>
                       </td>
 
                       {/* Status */}
@@ -304,10 +324,10 @@ export default function AdminTasksPage() {
       {/* Task Modal */}
       {isModalOpen && editingTask && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-surface border border-surface-border rounded-2xl p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-lg bg-surface border border-surface-border rounded-2xl p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-surface-border">
               <h3 className="text-lg font-bold text-white">
-                {editingTask.id ? "Edit Video Task" : "Add Video Task"}
+                {editingTask.id ? "Edit Task" : "Add New Task"}
               </h3>
               <button
                 onClick={() => setIsModalOpen(false)}
@@ -325,25 +345,44 @@ export default function AdminTasksPage() {
                   required
                   value={editingTask.title || ""}
                   onChange={(e) => setEditingTask({ ...editingTask, title: e.target.value })}
-                  placeholder="e.g. Watch Brand Commercial #1"
+                  placeholder="e.g. Like & Subscribe Partner Channel"
                   className="w-full p-2.5 bg-background border border-surface-border rounded-xl text-white focus:outline-none focus:border-gold-500"
                 />
               </div>
 
               <div>
-                <label className="font-semibold text-silver-300 block mb-1">YouTube Video URL</label>
+                <label className="font-semibold text-silver-300 block mb-1">Task Link (URL)</label>
                 <input
                   type="url"
                   required
                   value={editingTask.youtubeUrl || ""}
                   onChange={(e) => setEditingTask({ ...editingTask, youtubeUrl: e.target.value })}
-                  placeholder="https://www.youtube.com/watch?v=..."
+                  placeholder="https://youtube.com/... or any website/social link"
                   className="w-full p-2.5 bg-background border border-surface-border rounded-xl text-white focus:outline-none focus:border-gold-500 font-mono"
                 />
+                <p className="text-[11px] text-silver-500 mt-1">
+                  Users will be taken to this link in a new tab when they click the task.
+                </p>
               </div>
 
               <div>
-                <label className="font-semibold text-silver-300 block mb-1">Watch Duration (Seconds)</label>
+                <label className="font-semibold text-silver-300 block mb-1">
+                  Instructions for User
+                </label>
+                <textarea
+                  rows={3}
+                  value={editingTask.instructions || ""}
+                  onChange={(e) => setEditingTask({ ...editingTask, instructions: e.target.value })}
+                  placeholder="e.g. 1. Open link & watch/like the post&#10;2. Subscribe/Follow the page&#10;3. Take a clear screenshot showing confirmation and upload it after the timer."
+                  className="w-full p-2.5 bg-background border border-surface-border rounded-xl text-white focus:outline-none focus:border-gold-500 placeholder:text-silver-500"
+                />
+                <p className="text-[11px] text-silver-500 mt-1">
+                  Shown to users so they know what action to perform and what screenshot proof to upload.
+                </p>
+              </div>
+
+              <div>
+                <label className="font-semibold text-silver-300 block mb-1">Counter Duration (Seconds)</label>
                 <input
                   type="number"
                   required
@@ -354,7 +393,7 @@ export default function AdminTasksPage() {
                   className="w-full p-2.5 bg-background border border-surface-border rounded-xl text-white focus:outline-none focus:border-gold-500 tabular-nums"
                 />
                 <p className="text-[11px] text-silver-500 mt-1">
-                  Countdown required before the client claim button unlocks.
+                  Countdown required before the screenshot proof upload unlocks.
                 </p>
               </div>
 
