@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { getCurrentUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
@@ -5,9 +6,14 @@ import ClientNavbar from "./ClientNavbar";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "cashearnpk | Member Dashboard",
-  description: "cashearnpk daily task arena, earning subscriptions, and instant wallet ledger.",
+export const metadata: Metadata = {
+  title: "Member Dashboard",
+  description:
+    "Manage your cashearnpk daily tasks, active plan, and EasyPaisa or JazzCash withdrawals.",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default async function ClientLayout({

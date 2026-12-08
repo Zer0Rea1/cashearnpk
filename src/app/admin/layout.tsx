@@ -1,12 +1,18 @@
+import type { Metadata } from "next";
 import { getCurrentUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import AdminSidebar from "./AdminSidebar";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Admin Portal | cashearnpk",
-  description: "cashearnpk administrative control center for deposits, withdrawals, and task orchestration.",
+export const metadata: Metadata = {
+  title: "Admin Portal",
+  description:
+    "cashearnpk administrative panel for deposits, withdrawals, tasks, and proof approvals.",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default async function AdminLayout({
