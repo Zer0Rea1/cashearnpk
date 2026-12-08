@@ -66,17 +66,17 @@ function ResetPasswordForm() {
           <div className="relative w-12 h-12 rounded-xl overflow-hidden shadow-lg shadow-amber-500/25 group-hover:scale-105 transition-transform border border-amber-500/40 bg-slate-950">
             <Image
               src="/logo.webp"
-              alt="Promo Hive Logo"
+              alt="cashearnpk Logo"
               fill
               sizes="48px"
               className="object-cover"
               priority
             />
           </div>
-          <div className="flex items-center gap-1 text-left">
-            <span className="font-bold text-2xl tracking-tight text-white">Promo</span>
+          <div className="flex items-center text-left">
+            <span className="font-bold text-2xl tracking-tight text-white">cashearn</span>
             <span className="font-bold text-2xl tracking-tight bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 bg-clip-text text-transparent">
-              Hive
+              pk
             </span>
           </div>
         </Link>

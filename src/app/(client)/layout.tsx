@@ -6,8 +6,8 @@ import ClientNavbar from "./ClientNavbar";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Promo Hive | Member Dashboard",
-  description: "Promo Hive daily video task arena, high-yield investment subscriptions, and instant wallet ledger.",
+  title: "cashearnpk | Member Dashboard",
+  description: "cashearnpk daily task arena, earning subscriptions, and instant wallet ledger.",
 };
 
 export default async function ClientLayout({

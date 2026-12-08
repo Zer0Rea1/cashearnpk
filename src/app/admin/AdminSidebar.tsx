@@ -106,13 +106,13 @@ export default function AdminSidebar({ adminEmail, adminName }: AdminSidebarProp
         <Link href="/admin" className="flex items-center gap-2.5">
           <Image
             src="/logo.webp"
-            alt="Promo Hive"
+            alt="cashearnpk"
             width={32}
             height={32}
             className="rounded-full shadow-[0_0_12px_rgba(245,158,11,0.3)]"
           />
           <span className="font-bold tracking-tight text-white flex items-center gap-1.5">
-            Promo Hive <span className="text-xs px-1.5 py-0.5 rounded bg-gold-500/20 text-gold-400 font-mono">ADMIN</span>
+            cashearnpk <span className="text-xs px-1.5 py-0.5 rounded bg-gold-500/20 text-gold-400 font-mono">ADMIN</span>
           </span>
         </Link>
         <button
@@ -145,7 +145,7 @@ export default function AdminSidebar({ adminEmail, adminName }: AdminSidebarProp
               <div className="relative">
                 <Image
                   src="/logo.webp"
-                  alt="Promo Hive"
+                  alt="cashearnpk"
                   width={38}
                   height={38}
                   className="rounded-full shadow-[0_0_16px_rgba(245,158,11,0.4)] group-hover:scale-105 transition-transform"
@@ -156,7 +156,7 @@ export default function AdminSidebar({ adminEmail, adminName }: AdminSidebarProp
               </div>
               <div>
                 <h1 className="font-extrabold text-sm tracking-wide text-white flex items-center gap-1.5">
-                  PROMO HIVE
+                  CASHEARNPK
                 </h1>
                 <span className="text-[11px] font-mono text-gold-400 flex items-center gap-1">
                   Control Center

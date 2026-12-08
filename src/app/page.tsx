@@ -20,19 +20,19 @@ export default function HomePage() {
             <div className="relative w-10 h-10 rounded-xl overflow-hidden shadow-lg shadow-amber-500/20 group-hover:scale-105 transition-transform border border-amber-500/30 bg-slate-950">
               <Image
                 src="/logo.webp"
-                alt="Promo Hive Logo"
+                alt="cashearnpk Logo"
                 fill
                 sizes="40px"
                 className="object-cover"
                 priority
               />
             </div>
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-0.5">
               <span className="font-bold text-xl tracking-tight text-white">
-                Promo
+                cashearn
               </span>
               <span className="font-bold text-xl tracking-tight bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 bg-clip-text text-transparent">
-                Hive
+                pk
               </span>
             </div>
             <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-semibold rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300">
@@ -69,7 +69,7 @@ export default function HomePage() {
             <div className="w-24 h-24 sm:w-28 sm:h-28 mx-auto rounded-3xl overflow-hidden shadow-2xl shadow-amber-500/30 border-2 border-amber-400/40 bg-slate-950 p-1 relative">
               <Image
                 src="/logo.webp"
-                alt="Promo Hive Emblem"
+                alt="cashearnpk Emblem"
                 fill
                 sizes="(max-width: 640px) 96px, 112px"
                 className="object-cover rounded-2xl"
@@ -159,13 +159,13 @@ export default function HomePage() {
             <div className="w-5 h-5 rounded-md overflow-hidden relative border border-amber-500/30">
               <Image
                 src="/logo.webp"
-                alt="Promo Hive"
+                alt="cashearnpk"
                 fill
                 sizes="20px"
                 className="object-cover"
               />
             </div>
-            <p>© {new Date().getFullYear()} Promo Hive. All rights reserved.</p>
+            <p>© {new Date().getFullYear()} cashearnpk. All rights reserved.</p>
           </div>
           <div className="flex items-center gap-6 text-slate-400">
             <span className="flex items-center gap-1.5">

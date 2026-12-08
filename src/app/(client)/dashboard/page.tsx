@@ -106,7 +106,7 @@ export default function ClientDashboardPage() {
     return (
       <div className="py-20 text-center text-silver-400">
         <Clock className="w-8 h-8 animate-spin mx-auto mb-3 text-gold-400" />
-        <p className="text-sm font-medium">Loading your Promo Hive dashboard...</p>
+        <p className="text-sm font-medium">Loading your cashearnpk dashboard...</p>
       </div>
     );
   }

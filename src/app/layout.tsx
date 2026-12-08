@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Promo Hive - Task-Based ROI Platform",
+  title: "cashearnpk - Task-Based Earning Platform",
   description:
     "Daily task-based investment returns platform with verified video watch tasks, automated ledger transactions, and fast payouts.",
   icons: {

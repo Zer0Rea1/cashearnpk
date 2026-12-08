@@ -90,19 +90,19 @@ export default function ClientNavbar({
             <div className="relative w-9 h-9 rounded-xl overflow-hidden border border-gold-500/30 group-hover:scale-105 transition-transform bg-background">
               <Image
                 src="/logo.webp"
-                alt="Promo Hive"
+                alt="cashearnpk"
                 fill
                 sizes="36px"
                 className="object-cover"
                 priority
               />
             </div>
-            <div className="flex items-center gap-1">
+            <div className="flex items-center">
               <span className="font-extrabold text-base tracking-tight text-white">
-                PROMO
+                cashearn
               </span>
               <span className="font-extrabold text-base tracking-tight bg-gradient-to-r from-gold-400 via-amber-300 to-gold-500 bg-clip-text text-transparent">
-                HIVE
+                pk
               </span>
             </div>
           </Link>

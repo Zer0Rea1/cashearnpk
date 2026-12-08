@@ -5,8 +5,8 @@ import AdminSidebar from "./AdminSidebar";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Admin Portal | Promo Hive",
-  description: "Promo Hive administrative control center for deposits, withdrawals, and task orchestration.",
+  title: "Admin Portal | cashearnpk",
+  description: "cashearnpk administrative control center for deposits, withdrawals, and task orchestration.",
 };
 
 export default async function AdminLayout({
