@@ -7,7 +7,8 @@ import { SubStatus, TxStatus } from "@prisma/client";
 export async function GET() {
   try {
     const user = await requireUser();
-    const today = getPKTDateString();
+    const now = new Date();
+    const today = getPKTDateString(now);
 
     const [dbUser, wallet, activeSubs, todayLogsCount, recentTransactions] =
       await Promise.all([
@@ -20,6 +21,23 @@ export async function GET() {
             phone: true,
             referralCode: true,
             createdAt: true,
+            referrals: {
+              select: {
+                id: true,
+                name: true,
+                createdAt: true,
+                subscriptions: {
+                  where: {
+                    status: SubStatus.ACTIVE,
+                    OR: [{ endDate: null }, { endDate: { gt: now } }],
+                  },
+                  select: { id: true },
+                  take: 1,
+                },
+              },
+              orderBy: { createdAt: "desc" },
+              take: 25,
+            },
             _count: {
               select: {
                 referrals: true,
@@ -42,6 +60,7 @@ export async function GET() {
           where: {
             userId: user.id,
             status: SubStatus.ACTIVE,
+            OR: [{ endDate: null }, { endDate: { gt: now } }],
           },
           include: {
             plan: true,
@@ -69,8 +88,26 @@ export async function GET() {
       0
     );
 
+    const invitedFriends = (dbUser?.referrals || []).map((f) => ({
+      id: f.id,
+      name: f.name,
+      joinedAt: f.createdAt,
+      hasActivePlan: f.subscriptions.length > 0,
+    }));
+
     return NextResponse.json({
-      user: dbUser,
+      user: dbUser
+        ? {
+            id: dbUser.id,
+            name: dbUser.name,
+            email: dbUser.email,
+            phone: dbUser.phone,
+            referralCode: dbUser.referralCode,
+            createdAt: dbUser.createdAt,
+            _count: dbUser._count,
+          }
+        : null,
+      invitedFriends,
       wallet: {
         availableBalance: Number(wallet.availableBalance),
         lockedWithdrawal: Number(wallet.lockedWithdrawal),

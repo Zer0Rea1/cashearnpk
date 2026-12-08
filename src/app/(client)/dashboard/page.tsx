@@ -57,6 +57,12 @@ interface DashboardData {
     description: string;
     createdAt: string;
   }>;
+  invitedFriends?: Array<{
+    id: string;
+    name: string;
+    joinedAt: string;
+    hasActivePlan: boolean;
+  }>;
 }
 
 export default function ClientDashboardPage() {
@@ -387,11 +393,44 @@ export default function ClientDashboardPage() {
             </div>
           </div>
 
-          <div className="pt-2.5 flex items-center justify-between text-xs text-silver-400 border-t border-surface-border">
-            <span>Invited Friends:</span>
-            <span className="font-semibold text-white tabular-nums">
-              {data?.user?._count?.referrals || 0}
-            </span>
+          <div className="pt-2.5 space-y-2.5 border-t border-surface-border">
+            <div className="flex items-center justify-between text-xs text-silver-400">
+              <span>Invited Friends:</span>
+              <span className="font-semibold text-white tabular-nums">
+                {data?.user?._count?.referrals || 0}
+              </span>
+            </div>
+
+            {data?.invitedFriends && data.invitedFriends.length > 0 ? (
+              <div className="max-h-40 overflow-y-auto divide-y divide-surface-border rounded-xl bg-background/60 border border-surface-border px-3">
+                {data.invitedFriends.map((friend) => (
+                  <div
+                    key={friend.id}
+                    className="py-2 flex items-center justify-between gap-2 text-xs"
+                  >
+                    <div className="min-w-0">
+                      <div className="font-medium text-white truncate">{friend.name}</div>
+                      <div className="text-[10px] text-silver-500">
+                        Joined {new Date(friend.joinedAt).toLocaleDateString()}
+                      </div>
+                    </div>
+                    <span
+                      className={`px-2 py-0.5 rounded-md text-[10px] font-semibold flex-shrink-0 ${
+                        friend.hasActivePlan
+                          ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/30"
+                          : "bg-surface text-silver-400 border border-surface-border"
+                      }`}
+                    >
+                      {friend.hasActivePlan ? "Active Plan" : "Joined"}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-[11px] text-silver-500">
+                No invited friends have joined yet.
+              </p>
+            )}
           </div>
         </div>
 
