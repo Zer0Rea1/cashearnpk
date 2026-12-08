@@ -161,26 +161,26 @@ export default function ClientPlansPage() {
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div className="text-center max-w-2xl mx-auto space-y-3">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-500/10 border border-gold-500/30 text-gold-400 text-xs font-semibold">
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>High-Yield Investment Packages</span>
-        </div>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-          Select Your Daily Earning Plan
+      <div className="space-y-1.5 pb-4 border-b border-surface-border">
+        <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+          Choose an Earning Plan
         </h1>
-        <p className="text-sm text-silver-400">
-          Subscribe to an earning plan, watch short partner videos every day, and withdraw your daily earnings directly to your wallet.
+        <p className="text-sm text-silver-400 max-w-2xl">
+          Pick a plan, complete your daily tasks with screenshot proof, and withdraw your earnings directly to EasyPaisa, JazzCash, or your bank.
         </p>
       </div>
 
       {/* Plans Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
         {loading ? (
-          <div className="col-span-full py-16 text-center text-silver-400">
-            <Clock className="w-8 h-8 animate-spin mx-auto mb-2 text-gold-400" />
-            Loading investment tiers...
-          </div>
+          <>
+            {[1, 2, 3].map((i) => (
+              <div
+                key={i}
+                className="h-80 rounded-2xl bg-surface border border-surface-border animate-pulse"
+              />
+            ))}
+          </>
         ) : plans.length === 0 ? (
           <div className="col-span-full py-16 text-center text-silver-400">
             No active plans available at the moment. Please check back shortly.
@@ -194,30 +194,30 @@ export default function ClientPlansPage() {
             return (
               <div
                 key={p.id}
-                className={`p-6 sm:p-8 rounded-3xl bg-surface border relative flex flex-col justify-between transition-all group ${
+                className={`p-6 rounded-2xl bg-surface border flex flex-col justify-between transition-colors ${
                   isFeatured
-                    ? "border-gold-500/60 shadow-[0_0_30px_rgba(245,158,11,0.15)] ring-1 ring-gold-500/40"
-                    : "border-surface-border hover:border-gold-500/40 shadow-xl"
+                    ? "border-gold-500/60"
+                    : "border-surface-border hover:border-silver-500/40"
                 }`}
               >
-                {isFeatured && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-gold-500 text-black text-[10px] font-extrabold uppercase tracking-wider shadow-md">
-                    Most Popular
-                  </div>
-                )}
-
                 <div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase tracking-wider text-gold-400 font-mono">
-                      {p.durationDays} Days Duration
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-gold-400 tabular-nums">
+                      {p.durationDays} Days Cycle
                     </span>
-                    <span className="text-xs text-silver-500">Tier #{index + 1}</span>
+                    {isFeatured ? (
+                      <span className="px-2 py-0.5 rounded-md bg-gold-500 text-black text-[10px] font-bold uppercase tracking-wider">
+                        Popular
+                      </span>
+                    ) : (
+                      <span className="text-xs text-silver-500">Tier {index + 1}</span>
+                    )}
                   </div>
 
-                  <h3 className="text-2xl font-extrabold text-white mt-2">{p.name}</h3>
+                  <h2 className="text-xl font-bold text-white mt-2">{p.name}</h2>
 
                   <div className="mt-4 pb-4 border-b border-surface-border">
-                    <div className="text-3xl sm:text-4xl font-extrabold text-gold-400 tabular-nums">
+                    <div className="text-3xl font-bold text-gold-400 tabular-nums">
                       {formatPKR(p.price)}
                     </div>
                     <p className="text-xs text-silver-400 mt-1">One-time plan activation</p>
@@ -225,22 +225,22 @@ export default function ClientPlansPage() {
 
                   <div className="space-y-3 py-5 text-xs text-silver-300">
                     <div className="flex items-center justify-between">
-                      <span className="text-silver-400">Daily Task Quota:</span>
-                      <span className="font-bold text-white">{p.dailyTasks} Videos / day</span>
+                      <span className="text-silver-400">Daily Tasks:</span>
+                      <span className="font-semibold text-white">{p.dailyTasks} Tasks / day</span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-silver-400">Reward per Video:</span>
-                      <span className="font-bold text-emerald-400">{formatPKR(p.rewardPerTask)}</span>
+                      <span className="text-silver-400">Reward per Task:</span>
+                      <span className="font-semibold text-emerald-400">{formatPKR(p.rewardPerTask)}</span>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-silver-400">Daily Earning:</span>
-                      <span className="font-extrabold text-gold-400 tabular-nums">
+                      <span className="font-bold text-gold-400 tabular-nums">
                         {formatPKR(dailyEarnings)}/day
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-silver-400">Total Profit Return:</span>
-                      <span className="font-extrabold text-white tabular-nums">
+                      <span className="text-silver-400">Total Return:</span>
+                      <span className="font-bold text-white tabular-nums">
                         {formatPKR(totalCycleProfit)}
                       </span>
                     </div>
@@ -256,13 +256,13 @@ export default function ClientPlansPage() {
                       setTransactionRef("");
                       setScreenshotUrl("");
                     }}
-                    className={`w-full py-3 rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-2 ${
+                    className={`w-full py-2.5 rounded-xl font-semibold text-xs transition-colors flex items-center justify-center gap-2 ${
                       isFeatured
-                        ? "bg-gold-500 text-black hover:bg-gold-400 shadow-[0_0_20px_rgba(245,158,11,0.3)]"
-                        : "bg-surface-border hover:bg-surface-hover text-white border border-surface-border hover:border-gold-500/40"
+                        ? "bg-gold-500 text-black hover:bg-gold-400"
+                        : "bg-background hover:bg-surface-hover text-white border border-surface-border hover:border-gold-500/40"
                     }`}
                   >
-                    <span>Subscribe Now</span>
+                    <span>Select Plan</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -461,7 +461,7 @@ export default function ClientPlansPage() {
                 <button
                   type="submit"
                   disabled={submitting || uploading}
-                  className="px-6 py-2.5 rounded-xl font-bold text-xs bg-gold-500 text-black hover:bg-gold-400 transition-colors disabled:opacity-50 shadow-[0_0_15px_rgba(245,158,11,0.3)]"
+                  className="px-5 py-2.5 rounded-xl font-semibold text-xs bg-gold-500 text-black hover:bg-gold-400 transition-colors disabled:opacity-50"
                 >
                   {submitting ? "Submitting Deposit..." : "Submit for Verification"}
                 </button>

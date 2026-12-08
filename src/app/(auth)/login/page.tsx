@@ -115,7 +115,7 @@ function LoginForm() {
         </Link>
         <h1 className="text-2xl font-bold text-white tracking-tight">Welcome Back</h1>
         <p className="text-sm text-slate-400 mt-1">
-          Access your task arena, investment tiers, and wallet.
+          Sign in to manage your daily tasks, plan, and withdrawals.
         </p>
       </div>
 
@@ -203,7 +203,7 @@ function LoginForm() {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full mt-2 py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 hover:from-amber-400 hover:to-yellow-400 disabled:opacity-50 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-lg shadow-amber-500/25 hover:shadow-amber-500/40 cursor-pointer disabled:cursor-not-allowed"
+          className="w-full mt-2 py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-semibold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed"
         >
           {isLoading ? (
             <div className="w-5 h-5 border-2 border-slate-950 border-t-transparent rounded-full animate-spin" />
@@ -232,9 +232,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <main className="min-h-screen bg-[#07090E] text-slate-100 flex items-center justify-center p-4 relative overflow-hidden">
-      {/* Background gold glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-amber-500/10 rounded-full blur-[140px] pointer-events-none" />
+    <main className="min-h-screen bg-[#07090E] text-slate-100 flex items-center justify-center p-4">
       <Suspense fallback={<div className="text-slate-400 text-sm">Loading login...</div>}>
         <LoginForm />
       </Suspense>

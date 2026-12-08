@@ -6,16 +6,12 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import {
   LayoutDashboard,
-  PlaySquare,
+  ClipboardCheck,
   Layers,
   Wallet,
   LogOut,
   Menu,
   X,
-  Sparkles,
-  ShieldCheck,
-  User as UserIcon,
-  CreditCard,
   Settings,
 } from "lucide-react";
 
@@ -35,7 +31,6 @@ export default function ClientNavbar({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [balance, setBalance] = useState(initialBalance);
 
-  // Poll or refresh wallet balance
   useEffect(() => {
     async function loadBalance() {
       try {
@@ -57,9 +52,9 @@ export default function ClientNavbar({
 
   const navLinks = [
     { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-    { label: "Task Arena", href: "/tasks", icon: PlaySquare, highlight: true },
-    { label: "Investment Plans", href: "/plans", icon: Layers },
-    { label: "My Wallet", href: "/wallet", icon: Wallet },
+    { label: "Daily Tasks", href: "/tasks", icon: ClipboardCheck },
+    { label: "Plans", href: "/plans", icon: Layers },
+    { label: "Wallet", href: "/wallet", icon: Wallet },
     { label: "Settings", href: "/settings", icon: Settings },
   ];
 
@@ -82,12 +77,12 @@ export default function ClientNavbar({
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-surface/90 backdrop-blur-md border-b border-surface-border">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        {/* Brand Logo */}
+    <header className="sticky top-0 z-40 bg-surface/95 backdrop-blur-sm border-b border-surface-border">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        {/* Brand Logo & Nav */}
         <div className="flex items-center gap-8">
-          <Link href="/dashboard" className="flex items-center gap-2.5 group">
-            <div className="relative w-9 h-9 rounded-xl overflow-hidden border border-gold-500/30 group-hover:scale-105 transition-transform bg-background">
+          <Link href="/dashboard" className="flex items-center gap-2.5">
+            <div className="relative w-9 h-9 rounded-xl overflow-hidden border border-surface-border bg-black">
               <Image
                 src="/logo.webp"
                 alt="cashearnpk"
@@ -97,18 +92,13 @@ export default function ClientNavbar({
                 priority
               />
             </div>
-            <div className="flex items-center">
-              <span className="font-extrabold text-base tracking-tight text-white">
-                cashearn
-              </span>
-              <span className="font-extrabold text-base tracking-tight bg-gradient-to-r from-gold-400 via-amber-300 to-gold-500 bg-clip-text text-transparent">
-                pk
-              </span>
-            </div>
+            <span className="font-bold text-base tracking-tight text-white">
+              cashearn<span className="text-gold-400">pk</span>
+            </span>
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-1">
+          <nav className="hidden md:flex items-center gap-1" aria-label="Main navigation">
             {navLinks.map((link) => {
               const Icon = link.icon;
               const isActive = pathname === link.href;
@@ -117,21 +107,15 @@ export default function ClientNavbar({
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${
+                  className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${
                     isActive
-                      ? "bg-gold-500/15 text-gold-400 border border-gold-500/30 shadow-[0_0_12px_rgba(245,158,11,0.2)]"
-                      : link.highlight
-                      ? "text-white hover:text-gold-400 hover:bg-surface-hover"
-                      : "text-silver-400 hover:text-white hover:bg-surface-hover"
+                      ? "bg-surface-hover text-gold-400 border border-gold-500/30"
+                      : "text-silver-400 hover:text-white hover:bg-surface-hover/70 border border-transparent"
                   }`}
                 >
                   <Icon
                     className={`w-4 h-4 ${
-                      isActive
-                        ? "text-gold-400"
-                        : link.highlight
-                        ? "text-gold-400"
-                        : "text-silver-400"
+                      isActive ? "text-gold-400" : "text-silver-400"
                     }`}
                   />
                   <span>{link.label}</span>
@@ -142,46 +126,40 @@ export default function ClientNavbar({
         </div>
 
         {/* Right Section: Balance & User Actions */}
-        <div className="hidden sm:flex items-center gap-3">
-          {/* Available Balance Pill */}
+        <div className="hidden sm:flex items-center gap-2.5">
           <Link
             href="/wallet"
-            className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-background border border-surface-border hover:border-gold-500/40 transition-all group"
+            className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-background border border-surface-border hover:border-gold-500/40 transition-colors"
+            title="View Wallet & Withdrawals"
           >
-            <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <div className="text-right">
-              <div className="text-[10px] text-silver-500 font-medium uppercase tracking-wider">
-                Balance
-              </div>
-              <div className="text-xs font-bold text-gold-400 tabular-nums">
-                {formatPKR(balance)}
-              </div>
-            </div>
+            <span className="text-[11px] text-silver-400 font-medium">Balance</span>
+            <span className="text-xs font-bold text-gold-400 tabular-nums">
+              {formatPKR(balance)}
+            </span>
           </Link>
 
-          {/* Member Name */}
           <Link
             href="/settings"
-            className="px-3 py-1.5 rounded-xl bg-surface-border/50 hover:bg-surface-border border border-surface-border text-xs transition-colors flex items-center gap-1.5"
+            className="px-3 py-1.5 rounded-xl bg-background border border-surface-border hover:border-silver-500/50 text-xs transition-colors flex items-center gap-1.5"
             title="Account & Settings"
           >
             <span className="font-semibold text-white truncate max-w-[120px] block">
               {userName || "Member"}
             </span>
-            <Settings className="w-3.5 h-3.5 text-silver-400 hover:text-gold-400" />
           </Link>
 
-          {/* Sign Out Button */}
           <button
+            type="button"
             onClick={handleLogout}
             className="p-2 rounded-xl text-silver-400 hover:text-red-400 hover:bg-red-500/10 transition-colors"
             title="Sign Out"
+            aria-label="Sign Out"
           >
             <LogOut className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Mobile Hamburger Button */}
+        {/* Mobile Controls */}
         <div className="flex sm:hidden items-center gap-2">
           <Link
             href="/wallet"
@@ -191,8 +169,10 @@ export default function ClientNavbar({
           </Link>
 
           <button
+            type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="p-2 rounded-lg text-silver-400 hover:text-white hover:bg-surface-border transition-colors"
+            className="p-2 rounded-lg text-silver-300 hover:text-white hover:bg-surface-border transition-colors"
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -201,7 +181,7 @@ export default function ClientNavbar({
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="sm:hidden border-t border-surface-border bg-surface px-4 py-4 space-y-2">
+        <div className="md:hidden border-t border-surface-border bg-surface px-4 py-4 space-y-1.5">
           {navLinks.map((link) => {
             const Icon = link.icon;
             const isActive = pathname === link.href;
@@ -211,26 +191,27 @@ export default function ClientNavbar({
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileOpen(false)}
-                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
                   isActive
-                    ? "bg-gold-500/15 text-gold-400 border border-gold-500/30"
+                    ? "bg-surface-hover text-gold-400 border border-gold-500/30"
                     : "text-silver-300 hover:text-white hover:bg-surface-hover"
                 }`}
               >
-                <Icon className="w-4 h-4 text-gold-400" />
+                <Icon className={`w-4 h-4 ${isActive ? "text-gold-400" : "text-silver-400"}`} />
                 <span>{link.label}</span>
               </Link>
             );
           })}
 
-          <div className="pt-3 border-t border-surface-border flex items-center justify-between">
-            <div className="text-xs">
-              <div className="font-bold text-white">{userName}</div>
-              <div className="text-[11px] text-silver-500">{userEmail}</div>
+          <div className="pt-3 mt-2 border-t border-surface-border flex items-center justify-between">
+            <div className="text-xs min-w-0">
+              <div className="font-semibold text-white truncate">{userName}</div>
+              <div className="text-[11px] text-silver-400 truncate">{userEmail}</div>
             </div>
             <button
+              type="button"
               onClick={handleLogout}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-500/10 text-red-400 text-xs font-bold"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-500/10 text-red-400 text-xs font-semibold"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>Sign Out</span>

@@ -268,34 +268,37 @@ export default function ClientTasksPage() {
 
   if (loading) {
     return (
-      <div className="py-20 text-center text-silver-400">
-        <Clock className="w-8 h-8 animate-spin mx-auto mb-3 text-gold-400" />
-        <p className="text-sm font-medium">Loading Daily Tasks...</p>
+      <div className="space-y-6 animate-pulse">
+        <div className="h-20 rounded-2xl bg-surface border border-surface-border" />
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {[1, 2, 3].map((i) => (
+            <div
+              key={i}
+              className="h-72 rounded-2xl bg-surface border border-surface-border"
+            />
+          ))}
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-surface-border">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-500/10 border border-gold-500/30 text-gold-400 text-xs font-semibold mb-2">
-            <ClipboardCheck className="w-3.5 h-3.5" />
-            <span>Link + Screenshot Proof Verification</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-            Daily Task Arena
+          <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+            Daily Tasks
           </h1>
-          <p className="text-sm text-silver-400 mt-0.5">
-            Click a task to open the link, follow the instructions while the timer runs, upload your screenshot proof, and get paid once approved by admin.
+          <p className="text-sm text-silver-400 mt-1 max-w-2xl">
+            Click a task to open the link, follow the instructions until the timer finishes, then upload a screenshot as proof.
           </p>
         </div>
 
         {arenaData?.hasActivePlan && (
-          <div className="flex items-center gap-4 p-3 rounded-2xl bg-surface border border-surface-border">
+          <div className="flex items-center gap-4 p-3 rounded-xl bg-surface border border-surface-border flex-shrink-0">
             <div className="text-right">
-              <span className="text-[10px] text-silver-400 uppercase tracking-wider block">
+              <span className="text-[11px] text-silver-400 block">
                 Today&apos;s Quota
               </span>
               <span className="text-sm font-bold text-white tabular-nums">
@@ -304,10 +307,10 @@ export default function ClientTasksPage() {
             </div>
             <div className="h-8 w-px bg-surface-border" />
             <div>
-              <span className="text-[10px] text-silver-400 uppercase tracking-wider block">
+              <span className="text-[11px] text-silver-400 block">
                 Reward / Task
               </span>
-              <span className="text-sm font-extrabold text-gold-400 tabular-nums">
+              <span className="text-sm font-bold text-gold-400 tabular-nums">
                 {formatPKR(arenaData.rewardPerTask)}
               </span>
             </div>
@@ -324,20 +327,20 @@ export default function ClientTasksPage() {
 
       {/* Case 1: No Active Plan */}
       {!arenaData?.hasActivePlan && (
-        <div className="p-8 sm:p-12 rounded-3xl bg-surface border border-amber-500/30 text-center max-w-xl mx-auto space-y-4 shadow-2xl">
-          <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center mx-auto">
-            <AlertTriangle className="w-8 h-8" />
+        <div className="p-8 rounded-2xl bg-surface border border-amber-500/30 text-center max-w-xl mx-auto space-y-4">
+          <div className="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center mx-auto">
+            <AlertTriangle className="w-6 h-6" />
           </div>
-          <h3 className="text-xl font-bold text-white">Investment Plan Required</h3>
+          <h2 className="text-lg font-bold text-white">Active Plan Required</h2>
           <p className="text-xs text-silver-400 leading-relaxed">
-            The Task Arena is exclusively unlocked for active subscribers. Subscribe to any plan to receive your daily task quota.
+            Subscribe to an earning plan to unlock your daily tasks and rewards.
           </p>
-          <div className="pt-2">
+          <div className="pt-1">
             <Link
               href="/plans"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gold-500 text-black text-xs font-bold hover:bg-gold-400 transition-colors shadow-[0_0_15px_rgba(245,158,11,0.3)]"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gold-500 text-black text-xs font-semibold hover:bg-gold-400 transition-colors"
             >
-              <span>Explore Plans</span>
+              <span>View Plans</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -346,22 +349,22 @@ export default function ClientTasksPage() {
 
       {/* Case 2: All Tasks Submitted For Today */}
       {arenaData?.hasActivePlan && arenaData.remainingQuota <= 0 && (
-        <div className="p-8 sm:p-12 rounded-3xl bg-surface border border-emerald-500/30 text-center max-w-xl mx-auto space-y-4 shadow-2xl">
-          <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center justify-center mx-auto">
-            <Award className="w-8 h-8" />
+        <div className="p-8 rounded-2xl bg-surface border border-emerald-500/30 text-center max-w-xl mx-auto space-y-4">
+          <div className="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center justify-center mx-auto">
+            <Award className="w-6 h-6" />
           </div>
-          <h3 className="text-xl font-bold text-white">Daily Task Quota Reached!</h3>
+          <h2 className="text-lg font-bold text-white">Daily Quota Completed</h2>
           <p className="text-xs text-silver-400 leading-relaxed">
-            You have submitted your quota of{" "}
-            <span className="font-bold text-white">{arenaData.totalQuota} tasks</span> for today. Once your screenshots are approved by admin, rewards will be credited to your wallet.
+            You have submitted{" "}
+            <span className="font-semibold text-white">{arenaData.totalQuota} tasks</span> for today. Once your screenshots are approved by admin, rewards are added to your wallet.
           </p>
-          <div className="p-3 rounded-xl bg-background/80 border border-surface-border text-xs text-silver-400 inline-block font-mono">
-            Next quota unlocks at 00:00 (Pakistan Standard Time)
+          <div className="p-2.5 rounded-xl bg-background border border-surface-border text-xs text-silver-400 inline-block tabular-nums">
+            Next quota unlocks at 12:00 AM PKT
           </div>
-          <div className="pt-2">
+          <div className="pt-1">
             <Link
               href="/dashboard"
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-surface-border text-white text-xs font-semibold hover:bg-surface-hover transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-background border border-surface-border text-white text-xs font-semibold hover:bg-surface-hover transition-colors"
             >
               <span>Return to Dashboard</span>
             </Link>
@@ -444,7 +447,7 @@ export default function ClientTasksPage() {
                     <button
                       onClick={() => handleStartTask(task)}
                       disabled={starting === task.id}
-                      className="w-full py-2.5 rounded-xl font-bold text-xs bg-gold-500 text-black hover:bg-gold-400 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 shadow-[0_0_12px_rgba(245,158,11,0.25)] cursor-pointer"
+                      className="w-full py-2.5 rounded-xl font-semibold text-xs bg-gold-500 text-black hover:bg-gold-400 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
                     >
                       <ExternalLink className="w-4 h-4" />
                       <span>{starting === task.id ? "Opening Link..." : "Start Task & Open Link"}</span>
@@ -536,8 +539,8 @@ export default function ClientTasksPage() {
 
       {/* Active Task Modal: External Link + Instructions + Countdown + Proof Screenshot Upload */}
       {activeTask && (
-        <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="w-full max-w-xl max-h-[92vh] overflow-y-auto bg-surface border border-surface-border rounded-3xl overflow-hidden shadow-2xl flex flex-col">
+        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-xl max-h-[92vh] overflow-y-auto bg-surface border border-surface-border rounded-2xl overflow-hidden shadow-2xl flex flex-col">
             {/* Modal Header */}
             <div className="p-5 border-b border-surface-border flex items-center justify-between gap-3">
               <div className="min-w-0">
@@ -551,14 +554,14 @@ export default function ClientTasksPage() {
 
               <div className="flex items-center gap-2.5 flex-shrink-0">
                 {countdown > 0 ? (
-                  <div className="px-3.5 py-1.5 rounded-full bg-gold-500/15 border border-gold-500/40 text-gold-400 font-mono text-xs font-bold flex items-center gap-1.5 animate-pulse">
+                  <div className="px-3 py-1 rounded-lg bg-gold-500/15 border border-gold-500/40 text-gold-400 tabular-nums text-xs font-bold flex items-center gap-1.5">
                     <Clock className="w-3.5 h-3.5" />
                     <span>{countdown}s</span>
                   </div>
                 ) : (
-                  <div className="px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 text-xs font-bold flex items-center gap-1.5">
+                  <div className="px-3 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 text-xs font-bold flex items-center gap-1.5">
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>Timer Done!</span>
+                    <span>Timer Done</span>
                   </div>
                 )}
 
@@ -722,9 +725,9 @@ export default function ClientTasksPage() {
                   submitting ||
                   Boolean(submitSuccessMsg)
                 }
-                className={`px-6 py-2.5 rounded-xl font-bold text-xs transition-all flex items-center gap-2 ${
+                className={`px-5 py-2.5 rounded-xl font-semibold text-xs transition-colors flex items-center gap-2 ${
                   canSubmitProof && proofUrl && !submitSuccessMsg
-                    ? "bg-gold-500 text-black hover:bg-gold-400 shadow-[0_0_20px_rgba(245,158,11,0.4)] cursor-pointer"
+                    ? "bg-gold-500 text-black hover:bg-gold-400 cursor-pointer"
                     : "bg-surface-border text-silver-500 cursor-not-allowed"
                 }`}
               >

@@ -4,20 +4,16 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Wallet,
-  PlaySquare,
+  ClipboardCheck,
   Layers,
-  ArrowDownToLine,
   ArrowUpFromLine,
   TrendingUp,
   Clock,
-  Sparkles,
   Share2,
   Copy,
   Check,
-  CheckCircle2,
   AlertTriangle,
   ArrowRight,
-  ShieldCheck,
 } from "lucide-react";
 
 interface DashboardData {
@@ -46,7 +42,6 @@ interface DashboardData {
       dailyTasks: number;
       rewardPerTask: string | number;
       durationDays: number;
-      returnPrincipal: boolean;
     };
   }>;
   tasksProgress: {
@@ -84,7 +79,7 @@ export default function ClientDashboardPage() {
       }
     }
     loadData();
-  } , []);
+  }, []);
 
   const copyReferralLink = () => {
     if (!data?.user?.referralCode) return;
@@ -104,9 +99,17 @@ export default function ClientDashboardPage() {
 
   if (loading) {
     return (
-      <div className="py-20 text-center text-silver-400">
-        <Clock className="w-8 h-8 animate-spin mx-auto mb-3 text-gold-400" />
-        <p className="text-sm font-medium">Loading your cashearnpk dashboard...</p>
+      <div className="space-y-6 animate-pulse">
+        <div className="h-24 rounded-2xl bg-surface border border-surface-border" />
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+          <div className="h-28 rounded-2xl bg-surface border border-surface-border" />
+          <div className="h-28 rounded-2xl bg-surface border border-surface-border" />
+          <div className="h-28 rounded-2xl bg-surface border border-surface-border" />
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 h-56 rounded-2xl bg-surface border border-surface-border" />
+          <div className="h-56 rounded-2xl bg-surface border border-surface-border" />
+        </div>
       </div>
     );
   }
@@ -123,202 +126,177 @@ export default function ClientDashboardPage() {
     : 0;
 
   return (
-    <div className="space-y-8">
-      {/* Welcome Banner */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-surface via-[#0F1626] to-surface border border-surface-border relative overflow-hidden shadow-2xl">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-gold-500/10 rounded-full blur-[100px] pointer-events-none" />
+    <div className="space-y-6">
+      {/* Page Header */}
+      <div className="p-6 rounded-2xl bg-surface border border-surface-border flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+            Welcome back, {data?.user?.name || "Member"}
+          </h1>
+          <p className="text-sm text-silver-400 mt-1 max-w-xl">
+            Complete your daily tasks, upload proof screenshots, and withdraw once approved.
+          </p>
+        </div>
 
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-500/10 border border-gold-500/30 text-gold-400 text-xs font-semibold mb-3">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Verified Investor Portal</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-              Welcome back, {data?.user?.name || "Member"}
-            </h1>
-            <p className="text-sm text-silver-400 mt-1 max-w-xl">
-              Complete your daily YouTube watch assignments to receive instant wallet rewards and maximize your daily earnings.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <Link
-              href="/plans"
-              className="px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-black font-bold text-xs shadow-[0_0_15px_rgba(245,158,11,0.3)] transition-all flex items-center gap-2"
-            >
-              <Layers className="w-4 h-4" />
-              <span>Deposit &amp; Subscribe</span>
-            </Link>
-            <Link
-              href="/wallet"
-              className="px-4 py-2.5 rounded-xl bg-surface-border hover:bg-surface-hover text-white font-semibold text-xs border border-surface-border transition-all flex items-center gap-2"
-            >
-              <ArrowUpFromLine className="w-4 h-4 text-amber-400" />
-              <span>Request Payout</span>
-            </Link>
-          </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href="/plans"
+            className="px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-black font-semibold text-xs transition-colors flex items-center gap-2"
+          >
+            <Layers className="w-4 h-4" />
+            <span>View Plans</span>
+          </Link>
+          <Link
+            href="/wallet"
+            className="px-4 py-2.5 rounded-xl bg-background hover:bg-surface-hover text-white font-semibold text-xs border border-surface-border transition-colors flex items-center gap-2"
+          >
+            <ArrowUpFromLine className="w-4 h-4 text-gold-400" />
+            <span>Withdraw</span>
+          </Link>
         </div>
       </div>
 
-      {/* No Active Plan Warning Banner */}
+      {/* No Active Plan Alert */}
       {!hasActivePlan && (
         <div className="p-5 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="p-2.5 rounded-xl bg-amber-500/20 text-amber-400">
+            <div className="p-2.5 rounded-xl bg-amber-500/15 text-amber-400">
               <AlertTriangle className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="text-sm font-bold text-white">No Active Investment Plan</h4>
-              <p className="text-xs text-silver-400">
-                You must activate an investment tier to unlock daily tasks and earn video watch rewards.
+              <h2 className="text-sm font-semibold text-white">No Active Plan</h2>
+              <p className="text-xs text-silver-300">
+                Activate an earning plan to unlock your daily task quota.
               </p>
             </div>
           </div>
           <Link
             href="/plans"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-400 text-black text-xs font-bold hover:bg-amber-300 transition-colors shadow-[0_0_12px_rgba(251,191,36,0.25)]"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 text-black text-xs font-semibold hover:bg-amber-400 transition-colors"
           >
-            <span>Explore Plans</span>
+            <span>Choose a Plan</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
       )}
 
-      {/* Primary Financial KPIs */}
+      {/* Primary Financial Metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-        {/* Available Balance */}
-        <div className="p-6 rounded-2xl bg-surface border border-surface-border relative group">
+        <div className="p-5 rounded-2xl bg-surface border border-surface-border">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-silver-400 uppercase tracking-wider">
+            <span className="text-xs font-semibold text-silver-400">
               Available Balance
             </span>
-            <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-400">
-              <Wallet className="w-4 h-4" />
-            </div>
+            <Wallet className="w-4 h-4 text-emerald-400" />
           </div>
-          <div className="mt-3">
-            <div className="text-3xl font-extrabold text-white tabular-nums">
-              {formatPKR(data?.wallet?.availableBalance || 0)}
-            </div>
-            <p className="text-xs text-silver-400 mt-1">Ready for payout withdrawal</p>
+          <div className="mt-2.5 text-2xl sm:text-3xl font-bold text-white tabular-nums">
+            {formatPKR(data?.wallet?.availableBalance || 0)}
           </div>
+          <p className="text-xs text-silver-400 mt-1">Ready to withdraw</p>
         </div>
 
-        {/* Total Earned */}
-        <div className="p-6 rounded-2xl bg-surface border border-surface-border">
+        <div className="p-5 rounded-2xl bg-surface border border-surface-border">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-silver-400 uppercase tracking-wider">
-              Total Profits Earned
+            <span className="text-xs font-semibold text-silver-400">
+              Total Earned
             </span>
-            <div className="p-2 rounded-xl bg-gold-500/10 text-gold-400">
-              <TrendingUp className="w-4 h-4" />
-            </div>
+            <TrendingUp className="w-4 h-4 text-gold-400" />
           </div>
-          <div className="mt-3">
-            <div className="text-3xl font-extrabold text-gold-400 tabular-nums">
-              {formatPKR(data?.wallet?.totalEarned || 0)}
-            </div>
-            <p className="text-xs text-silver-400 mt-1">Accumulated tasks &amp; bonuses</p>
+          <div className="mt-2.5 text-2xl sm:text-3xl font-bold text-gold-400 tabular-nums">
+            {formatPKR(data?.wallet?.totalEarned || 0)}
           </div>
+          <p className="text-xs text-silver-400 mt-1">Tasks &amp; referral bonuses</p>
         </div>
 
-        {/* Locked In Payout */}
-        <div className="p-6 rounded-2xl bg-surface border border-surface-border">
+        <div className="p-5 rounded-2xl bg-surface border border-surface-border">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-silver-400 uppercase tracking-wider">
+            <span className="text-xs font-semibold text-silver-400">
               Pending Withdrawal
             </span>
-            <div className="p-2 rounded-xl bg-amber-500/10 text-amber-400">
-              <Clock className="w-4 h-4" />
-            </div>
+            <Clock className="w-4 h-4 text-amber-400" />
           </div>
-          <div className="mt-3">
-            <div className="text-3xl font-extrabold text-amber-400 tabular-nums">
-              {formatPKR(data?.wallet?.lockedWithdrawal || 0)}
-            </div>
-            <p className="text-xs text-silver-400 mt-1">Locked in processing queue</p>
+          <div className="mt-2.5 text-2xl sm:text-3xl font-bold text-amber-400 tabular-nums">
+            {formatPKR(data?.wallet?.lockedWithdrawal || 0)}
           </div>
+          <p className="text-xs text-silver-400 mt-1">In payout queue</p>
         </div>
       </div>
 
-      {/* Task Arena & Active Plan Grid */}
+      {/* Daily Tasks & Active Plan */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Today's Task Arena Spotlight (2 cols) */}
         <div className="lg:col-span-2 p-6 rounded-2xl bg-surface border border-surface-border space-y-6">
-          <div className="flex items-center justify-between pb-4 border-b border-surface-border">
+          <div className="flex items-center justify-between gap-4 pb-4 border-b border-surface-border">
             <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-xl bg-red-500/10 text-red-500">
-                <PlaySquare className="w-5 h-5" />
+              <div className="p-2.5 rounded-xl bg-gold-500/10 text-gold-400">
+                <ClipboardCheck className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-bold text-white text-base">Today&apos;s Task Arena</h3>
+                <h2 className="font-semibold text-white text-base">Today&apos;s Tasks</h2>
                 <p className="text-xs text-silver-400">
                   {hasActivePlan
                     ? "Open daily tasks, upload proof screenshots, and earn once verified."
-                    : "Subscribe to an active tier to begin earning today."}
+                    : "Subscribe to an active plan to begin earning today."}
                 </p>
               </div>
             </div>
 
             <Link
               href="/tasks"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gold-500 text-black text-xs font-bold hover:bg-gold-400 transition-colors shadow-[0_0_12px_rgba(245,158,11,0.25)]"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gold-500 text-black text-xs font-semibold hover:bg-gold-400 transition-colors flex-shrink-0"
             >
-              <span>Enter Arena</span>
+              <span>Open Tasks</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
-          {/* Progress Indicator */}
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs">
-              <span className="text-silver-400">Completion Progress</span>
-              <span className="font-bold text-white tabular-nums">
+              <span className="text-silver-400">Daily Progress</span>
+              <span className="font-semibold text-white tabular-nums">
                 {data?.tasksProgress?.todayCompleted || 0} /{" "}
-                {data?.tasksProgress?.dailyQuota || 0} Videos Done
+                {data?.tasksProgress?.dailyQuota || 0} Tasks Submitted
               </span>
             </div>
 
-            <div className="h-3 w-full bg-background rounded-full overflow-hidden border border-surface-border p-0.5">
+            <div className="h-2.5 w-full bg-background rounded-full overflow-hidden border border-surface-border">
               <div
-                className="h-full bg-gradient-to-r from-gold-500 to-yellow-400 rounded-full transition-all duration-500 shadow-[0_0_10px_rgba(245,158,11,0.5)]"
+                className="h-full bg-gold-500 rounded-full transition-all duration-300"
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-            <div className="p-4 rounded-xl bg-background/60 border border-surface-border/60">
-              <span className="text-xs text-silver-400 block mb-1">Total Quota Today</span>
-              <div className="text-xl font-bold text-white tabular-nums">
+          <div className="grid grid-cols-2 gap-4 pt-1 border-t border-surface-border/70">
+            <div className="pt-3">
+              <span className="text-xs text-silver-400 block mb-1">Daily Quota</span>
+              <div className="text-lg font-bold text-white tabular-nums">
                 {data?.tasksProgress?.dailyQuota || 0} Tasks
               </div>
             </div>
 
-            <div className="p-4 rounded-xl bg-background/60 border border-surface-border/60">
-              <span className="text-xs text-silver-400 block mb-1">Max Daily Potential</span>
-              <div className="text-xl font-bold text-gold-400 tabular-nums">
+            <div className="pt-3">
+              <span className="text-xs text-silver-400 block mb-1">Max Daily Reward</span>
+              <div className="text-lg font-bold text-gold-400 tabular-nums">
                 {formatPKR(data?.tasksProgress?.dailyPotentialReward || 0)}
               </div>
             </div>
           </div>
         </div>
 
-        {/* Active Plan Snapshot (1 col) */}
+        {/* Active Plan Snapshot */}
         <div className="p-6 rounded-2xl bg-surface border border-surface-border flex flex-col justify-between space-y-4">
           <div>
             <div className="flex items-center justify-between pb-3 border-b border-surface-border">
-              <h3 className="font-bold text-white text-sm flex items-center gap-2">
+              <h2 className="font-semibold text-white text-sm flex items-center gap-2">
                 <Layers className="w-4 h-4 text-gold-400" />
                 Active Plan
-              </h3>
+              </h2>
               {hasActivePlan ? (
-                <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-bold border border-emerald-500/30">
+                <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 text-[10px] font-bold border border-emerald-500/30">
                   ACTIVE
                 </span>
               ) : (
-                <span className="px-2 py-0.5 rounded-full bg-silver-500/15 text-silver-400 text-[10px] font-bold border border-silver-500/30">
+                <span className="px-2 py-0.5 rounded-md bg-surface-hover text-silver-400 text-[10px] font-bold border border-surface-border">
                   NONE
                 </span>
               )}
@@ -327,13 +305,13 @@ export default function ClientDashboardPage() {
             {hasActivePlan && primarySub ? (
               <div className="space-y-3 pt-3 text-xs">
                 <div>
-                  <div className="text-lg font-bold text-white">{primarySub.plan.name}</div>
+                  <div className="text-base font-bold text-white">{primarySub.plan.name}</div>
                   <div className="text-gold-400 font-bold tabular-nums">
                     {formatPKR(primarySub.plan.price)}
                   </div>
                 </div>
 
-                <div className="space-y-1.5 pt-2 border-t border-surface-border">
+                <div className="space-y-2 pt-2 border-t border-surface-border">
                   <div className="flex justify-between">
                     <span className="text-silver-400">Duration:</span>
                     <span className="font-semibold text-white">{primarySub.plan.durationDays} Days</span>
@@ -344,55 +322,48 @@ export default function ClientDashboardPage() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-silver-400">Reward / Task:</span>
-                    <span className="font-semibold text-emerald-400">
+                    <span className="font-semibold text-emerald-400 tabular-nums">
                       {formatPKR(primarySub.plan.rewardPerTask)}
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-silver-400">Duration:</span>
-                    <span className="font-semibold text-white">
-                      {primarySub.plan.durationDays} Days
                     </span>
                   </div>
                 </div>
               </div>
             ) : (
               <div className="py-6 text-center text-xs text-silver-400">
-                You do not have an active package. Subscribe to start your 30-day earnings.
+                You do not have an active plan yet. Choose a plan to start earning daily.
               </div>
             )}
           </div>
 
           <Link
             href="/plans"
-            className="w-full text-center py-2.5 rounded-xl bg-surface-border hover:bg-surface-hover text-white text-xs font-semibold border border-surface-border transition-colors block"
+            className="w-full text-center py-2.5 rounded-xl bg-background hover:bg-surface-hover text-white text-xs font-semibold border border-surface-border transition-colors block"
           >
-            {hasActivePlan ? "View All Plans" : "Upgrade Plan"}
+            {hasActivePlan ? "View All Plans" : "Choose a Plan"}
           </Link>
         </div>
       </div>
 
-      {/* Referral Link & Recent Ledger */}
+      {/* Referral & Recent Transactions */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Referral Card */}
         <div className="p-6 rounded-2xl bg-surface border border-surface-border space-y-4">
           <div className="flex items-center gap-2.5">
-            <div className="p-2.5 rounded-xl bg-purple-500/10 text-purple-400">
-              <Share2 className="w-5 h-5" />
+            <div className="p-2 rounded-xl bg-purple-500/10 text-purple-400">
+              <Share2 className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-bold text-white text-sm">Referral Invitation</h3>
-              <p className="text-xs text-silver-400">Invite friends &amp; earn instant bonus</p>
+              <h2 className="font-semibold text-white text-sm">Invite Friends</h2>
+              <p className="text-xs text-silver-400">Share your referral link</p>
             </div>
           </div>
 
           <p className="text-xs text-silver-300 leading-relaxed">
-            Share your unique invite link with friends. Whenever their deposit plan is approved, commission is credited to your wallet instantly.
+            When a friend joins with your link and activates a plan, your referral bonus is credited automatically.
           </p>
 
-          <div className="space-y-2">
-            <label className="text-[11px] font-semibold text-silver-400 block">
-              Your Unique Referral Link
+          <div className="space-y-1.5">
+            <label className="text-[11px] font-medium text-silver-400 block">
+              Your Referral Link
             </label>
             <div className="flex items-center gap-2">
               <input
@@ -403,11 +374,12 @@ export default function ClientDashboardPage() {
                     ? `${window.location.origin}/register?ref=${data.user.referralCode}`
                     : `Code: ${data?.user?.referralCode || ""}`
                 }
-                className="flex-1 p-2 bg-background border border-surface-border rounded-xl text-xs font-mono text-gold-400 focus:outline-none"
+                className="flex-1 px-2.5 py-2 bg-background border border-surface-border rounded-xl text-xs font-mono text-gold-400 focus:outline-none"
               />
               <button
+                type="button"
                 onClick={copyReferralLink}
-                className="px-3 py-2 bg-gold-500 text-black text-xs font-bold rounded-xl hover:bg-gold-400 transition-colors flex items-center gap-1 flex-shrink-0"
+                className="px-3 py-2 bg-gold-500 text-black text-xs font-semibold rounded-xl hover:bg-gold-400 transition-colors flex items-center gap-1 flex-shrink-0"
               >
                 {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copied ? "Copied" : "Copy"}</span>
@@ -415,21 +387,18 @@ export default function ClientDashboardPage() {
             </div>
           </div>
 
-          <div className="pt-2 flex items-center justify-between text-xs text-silver-400 border-t border-surface-border">
-            <span>Invited Members:</span>
-            <span className="font-bold text-white tabular-nums">
-              {data?.user?._count?.referrals || 0} Friends
+          <div className="pt-2.5 flex items-center justify-between text-xs text-silver-400 border-t border-surface-border">
+            <span>Invited Friends:</span>
+            <span className="font-semibold text-white tabular-nums">
+              {data?.user?._count?.referrals || 0}
             </span>
           </div>
         </div>
 
-        {/* Recent Ledger History */}
+        {/* Recent Activity */}
         <div className="lg:col-span-2 p-6 rounded-2xl bg-surface border border-surface-border space-y-4">
-          <div className="flex items-center justify-between pb-2 border-b border-surface-border">
-            <h3 className="font-bold text-white text-sm flex items-center gap-2">
-              <TrendingUp className="w-4 h-4 text-emerald-400" />
-              Recent Ledger Activity
-            </h3>
+          <div className="flex items-center justify-between pb-2.5 border-b border-surface-border">
+            <h2 className="font-semibold text-white text-sm">Recent Activity</h2>
             <Link
               href="/wallet"
               className="text-xs text-gold-400 hover:underline flex items-center gap-1"
@@ -439,45 +408,30 @@ export default function ClientDashboardPage() {
             </Link>
           </div>
 
-          <div className="space-y-2">
+          <div className="divide-y divide-surface-border">
             {data?.recentTransactions && data.recentTransactions.length > 0 ? (
               data.recentTransactions.map((tx) => (
                 <div
                   key={tx.id}
-                  className="p-3 rounded-xl bg-background/50 border border-surface-border/50 flex items-center justify-between text-xs"
+                  className="py-3 flex items-center justify-between gap-4 text-xs"
                 >
-                  <div className="flex items-center gap-3">
-                    <div
-                      className={`p-2 rounded-lg font-bold text-[10px] ${
-                        tx.type === "DEPOSIT"
-                          ? "bg-gold-500/10 text-gold-400"
-                          : tx.type === "WITHDRAWAL"
-                          ? "bg-amber-400/10 text-amber-400"
-                          : tx.type === "TASK_REWARD"
-                          ? "bg-emerald-500/10 text-emerald-400"
-                          : "bg-purple-500/10 text-purple-400"
-                      }`}
-                    >
-                      {tx.type.replace("_", " ")}
-                    </div>
-                    <div>
-                      <div className="font-semibold text-white">{tx.description}</div>
-                      <div className="text-[11px] text-silver-500">
-                        {new Date(tx.createdAt).toLocaleDateString()} at{" "}
-                        {new Date(tx.createdAt).toLocaleTimeString([], {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
-                      </div>
+                  <div className="min-w-0">
+                    <div className="font-semibold text-white truncate">{tx.description}</div>
+                    <div className="text-[11px] text-silver-400 mt-0.5">
+                      {tx.type.replace("_", " ")} • {new Date(tx.createdAt).toLocaleDateString()} at{" "}
+                      {new Date(tx.createdAt).toLocaleTimeString([], {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
                     </div>
                   </div>
 
-                  <div className="text-right">
+                  <div className="text-right flex-shrink-0">
                     <div className="font-bold text-white tabular-nums">
                       {formatPKR(tx.amount)}
                     </div>
                     <span
-                      className={`text-[10px] font-bold ${
+                      className={`text-[10px] font-semibold ${
                         tx.status === "APPROVED"
                           ? "text-emerald-400"
                           : tx.status === "PENDING"
@@ -492,7 +446,7 @@ export default function ClientDashboardPage() {
               ))
             ) : (
               <div className="py-8 text-center text-xs text-silver-400">
-                No recent transactions. Complete tasks or deposit to see ledger entries.
+                No activity yet. Activate a plan and submit tasks to see your earnings here.
               </div>
             )}
           </div>

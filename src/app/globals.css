@@ -23,6 +23,20 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+::selection {
+  background-color: #f59e0b;
+  color: #07090e;
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 2px solid #f59e0b;
+  outline-offset: 2px;
+}
+
 /* Numeric alignment for financial data & countdown timers */
 .tabular-nums,
 [data-currency],
@@ -30,7 +44,7 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Custom scrollbars with luxury onyx/gold theme */
+/* Custom scrollbars matched to dark surface palette */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -43,5 +57,5 @@ body {
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #f59e0b;
+  background: #64748b;
 }

@@ -159,27 +159,28 @@ export default function ClientWalletPage() {
 
   if (loading) {
     return (
-      <div className="py-20 text-center text-silver-400">
-        <Clock className="w-8 h-8 animate-spin mx-auto mb-3 text-gold-400" />
-        <p className="text-sm font-medium">Loading wallet ledger...</p>
+      <div className="space-y-6 animate-pulse">
+        <div className="h-20 rounded-2xl bg-surface border border-surface-border" />
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+          <div className="h-28 rounded-2xl bg-surface border border-surface-border" />
+          <div className="h-28 rounded-2xl bg-surface border border-surface-border" />
+          <div className="h-28 rounded-2xl bg-surface border border-surface-border" />
+        </div>
+        <div className="h-64 rounded-2xl bg-surface border border-surface-border" />
       </div>
     );
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-surface-border">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-500/10 border border-gold-500/30 text-gold-400 text-xs font-semibold mb-2">
-            <Wallet className="w-3.5 h-3.5" />
-            <span>Atomic Balance Ledger</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-            Financial Center &amp; Payouts
+          <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+            Wallet &amp; Payouts
           </h1>
-          <p className="text-sm text-silver-400 mt-0.5">
-            Manage your available cash balance, track pending transfers, and audit your complete transaction history.
+          <p className="text-sm text-silver-400 mt-1">
+            Check your available balance, request withdrawals, and review past deposits.
           </p>
         </div>
 
@@ -189,64 +190,52 @@ export default function ClientWalletPage() {
             setErrorMsg(null);
             setSuccessMsg(null);
           }}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gold-500 text-black text-xs font-bold hover:bg-gold-400 transition-colors shadow-[0_0_15px_rgba(245,158,11,0.3)]"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gold-500 text-black text-xs font-semibold hover:bg-gold-400 transition-colors"
         >
           <ArrowUpFromLine className="w-4 h-4" />
-          <span>Request Payout</span>
+          <span>Withdraw Funds</span>
         </button>
       </div>
 
-      {/* Balance Bento Cards */}
+      {/* Balance Summary */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-        <div className="p-6 rounded-2xl bg-surface border border-surface-border relative group shadow-xl">
+        <div className="p-5 rounded-2xl bg-surface border border-surface-border">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-silver-400 uppercase tracking-wider">
+            <span className="text-xs font-semibold text-silver-400">
               Available Balance
             </span>
-            <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-400">
-              <Wallet className="w-4 h-4" />
-            </div>
+            <Wallet className="w-4 h-4 text-emerald-400" />
           </div>
-          <div className="mt-3">
-            <div className="text-3xl font-extrabold text-white tabular-nums">
-              {formatPKR(data?.wallet?.availableBalance || 0)}
-            </div>
-            <p className="text-xs text-silver-400 mt-1">Ready for instant payout request</p>
+          <div className="mt-2.5 text-2xl sm:text-3xl font-bold text-white tabular-nums">
+            {formatPKR(data?.wallet?.availableBalance || 0)}
           </div>
+          <p className="text-xs text-silver-400 mt-1">Ready for withdrawal</p>
         </div>
 
-        <div className="p-6 rounded-2xl bg-surface border border-surface-border shadow-xl">
+        <div className="p-5 rounded-2xl bg-surface border border-surface-border">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-silver-400 uppercase tracking-wider">
-              Pending Locked Balance
+            <span className="text-xs font-semibold text-silver-400">
+              Pending Withdrawal
             </span>
-            <div className="p-2 rounded-xl bg-amber-500/10 text-amber-400">
-              <Clock className="w-4 h-4" />
-            </div>
+            <Clock className="w-4 h-4 text-amber-400" />
           </div>
-          <div className="mt-3">
-            <div className="text-3xl font-extrabold text-amber-400 tabular-nums">
-              {formatPKR(data?.wallet?.lockedWithdrawal || 0)}
-            </div>
-            <p className="text-xs text-silver-400 mt-1">Awaiting admin bank transfer</p>
+          <div className="mt-2.5 text-2xl sm:text-3xl font-bold text-amber-400 tabular-nums">
+            {formatPKR(data?.wallet?.lockedWithdrawal || 0)}
           </div>
+          <p className="text-xs text-silver-400 mt-1">Awaiting payout transfer</p>
         </div>
 
-        <div className="p-6 rounded-2xl bg-surface border border-surface-border shadow-xl">
+        <div className="p-5 rounded-2xl bg-surface border border-surface-border">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-silver-400 uppercase tracking-wider">
-              Lifetime Earnings
+            <span className="text-xs font-semibold text-silver-400">
+              Total Earned
             </span>
-            <div className="p-2 rounded-xl bg-gold-500/10 text-gold-400">
-              <Sparkles className="w-4 h-4" />
-            </div>
+            <Sparkles className="w-4 h-4 text-gold-400" />
           </div>
-          <div className="mt-3">
-            <div className="text-3xl font-extrabold text-gold-400 tabular-nums">
-              {formatPKR(data?.wallet?.totalEarned || 0)}
-            </div>
-            <p className="text-xs text-silver-400 mt-1">Total revenue generated</p>
+          <div className="mt-2.5 text-2xl sm:text-3xl font-bold text-gold-400 tabular-nums">
+            {formatPKR(data?.wallet?.totalEarned || 0)}
           </div>
+          <p className="text-xs text-silver-400 mt-1">Lifetime task &amp; referral rewards</p>
         </div>
       </div>
 
@@ -255,35 +244,35 @@ export default function ClientWalletPage() {
         <div className="flex flex-wrap gap-2 border-b border-surface-border pb-3">
           <button
             onClick={() => setActiveTab("WITHDRAWALS")}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-colors ${
               activeTab === "WITHDRAWALS"
-                ? "bg-gold-500 text-black shadow-[0_0_12px_rgba(245,158,11,0.25)]"
+                ? "bg-gold-500 text-black"
                 : "text-silver-400 hover:text-white hover:bg-surface"
             }`}
           >
-            Withdrawal Requests ({data?.withdrawals?.length || 0})
+            Withdrawals ({data?.withdrawals?.length || 0})
           </button>
 
           <button
             onClick={() => setActiveTab("DEPOSITS")}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-colors ${
               activeTab === "DEPOSITS"
-                ? "bg-gold-500 text-black shadow-[0_0_12px_rgba(245,158,11,0.25)]"
+                ? "bg-gold-500 text-black"
                 : "text-silver-400 hover:text-white hover:bg-surface"
             }`}
           >
-            Deposit Submissions ({data?.subscriptions?.length || 0})
+            Deposits ({data?.subscriptions?.length || 0})
           </button>
 
           <button
             onClick={() => setActiveTab("TRANSACTIONS")}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-colors ${
               activeTab === "TRANSACTIONS"
-                ? "bg-gold-500 text-black shadow-[0_0_12px_rgba(245,158,11,0.25)]"
+                ? "bg-gold-500 text-black"
                 : "text-silver-400 hover:text-white hover:bg-surface"
             }`}
           >
-            Transaction Ledger ({data?.transactions?.length || 0})
+            Activity History ({data?.transactions?.length || 0})
           </button>
         </div>
 
@@ -639,7 +628,7 @@ export default function ClientWalletPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2 rounded-xl font-bold bg-gold-500 text-black hover:bg-gold-400 transition-colors disabled:opacity-50 shadow-[0_0_15px_rgba(245,158,11,0.3)]"
+                  className="px-5 py-2 rounded-xl font-semibold bg-gold-500 text-black hover:bg-gold-400 transition-colors disabled:opacity-50"
                 >
                   {submitting ? "Locking & Submitting..." : "Confirm Payout"}
                 </button>
