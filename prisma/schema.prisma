@@ -80,6 +80,7 @@ model Wallet {
 model Plan {
   id              String         @id @default(cuid())
   name            String
+  thumbnailUrl    String?
   price           Decimal        @db.Decimal(12, 2)
   dailyTasks      Int
   rewardPerTask   Decimal        @db.Decimal(12, 2)

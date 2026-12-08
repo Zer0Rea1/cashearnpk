@@ -15,6 +15,12 @@ export async function PATCH(
       where: { id },
       data: {
         ...(body.name !== undefined && { name: body.name }),
+        ...(body.thumbnailUrl !== undefined && {
+          thumbnailUrl:
+            typeof body.thumbnailUrl === "string" && body.thumbnailUrl.trim()
+              ? body.thumbnailUrl.trim()
+              : null,
+        }),
         ...(body.price !== undefined && { price: Number(body.price) }),
         ...(body.dailyTasks !== undefined && { dailyTasks: Number(body.dailyTasks) }),
         ...(body.rewardPerTask !== undefined && { rewardPerTask: Number(body.rewardPerTask) }),

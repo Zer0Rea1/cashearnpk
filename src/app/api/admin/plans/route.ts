@@ -30,6 +30,7 @@ export async function POST(request: Request) {
 
     const {
       name,
+      thumbnailUrl,
       price,
       dailyTasks,
       rewardPerTask,
@@ -48,6 +49,10 @@ export async function POST(request: Request) {
     const plan = await prisma.plan.create({
       data: {
         name,
+        thumbnailUrl:
+          typeof thumbnailUrl === "string" && thumbnailUrl.trim()
+            ? thumbnailUrl.trim()
+            : null,
         price: Number(price),
         dailyTasks: Number(dailyTasks),
         rewardPerTask: Number(rewardPerTask),

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import {
   Layers,
   Plus,
@@ -13,11 +13,14 @@ import {
   Sparkles,
   Calculator,
   TrendingUp,
+  Upload,
+  ImageIcon,
 } from "lucide-react";
 
 interface PlanItem {
   id: string;
   name: string;
+  thumbnailUrl?: string | null;
   price: string | number;
   dailyTasks: number;
   rewardPerTask: string | number;
@@ -35,8 +38,10 @@ export default function AdminPlansPage() {
   const [editingPlan, setEditingPlan] = useState<Partial<PlanItem> | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [uploadingThumb, setUploadingThumb] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [targetProfitInput, setTargetProfitInput] = useState<string>("");
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const fetchPlans = async () => {
     setLoading(true);
@@ -61,6 +66,7 @@ export default function AdminPlansPage() {
   const openCreateModal = () => {
     setEditingPlan({
       name: "",
+      thumbnailUrl: "",
       price: 5000,
       dailyTasks: 5,
       rewardPerTask: 50,
@@ -73,9 +79,38 @@ export default function AdminPlansPage() {
   };
 
   const openEditModal = (p: PlanItem) => {
-    setEditingPlan({ ...p });
+    setEditingPlan({ ...p, thumbnailUrl: p.thumbnailUrl || "" });
     setTargetProfitInput("");
     setIsModalOpen(true);
+  };
+
+  const handleThumbnailUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingThumb(true);
+    setErrorMsg(null);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("folder", "plans");
+
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        body: formData,
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to upload plan thumbnail");
+      }
+
+      setEditingPlan((prev) => (prev ? { ...prev, thumbnailUrl: data.url } : null));
+    } catch (err: unknown) {
+      setErrorMsg(err instanceof Error ? err.message : "Error uploading thumbnail");
+    } finally {
+      setUploadingThumb(false);
+    }
   };
 
   const handleApplyTargetProfit = (targetProfit: number) => {
@@ -221,6 +256,16 @@ export default function AdminPlansPage() {
                 }`}
               >
                 <div>
+                  {p.thumbnailUrl && (
+                    <div className="w-full h-36 rounded-xl overflow-hidden border border-surface-border bg-background mb-4">
+                      <img
+                        src={p.thumbnailUrl}
+                        alt={p.name}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  )}
+
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold uppercase tracking-wider text-gold-400 font-mono">
                       {p.durationDays} Days Tier
@@ -245,7 +290,7 @@ export default function AdminPlansPage() {
                   <div className="space-y-2 mt-4 pt-4 border-t border-surface-border text-xs">
                     <div className="flex justify-between">
                       <span className="text-silver-400">Daily Task Quota:</span>
-                      <span className="font-semibold text-white">{p.dailyTasks} Videos / day</span>
+                      <span className="font-semibold text-white">{p.dailyTasks} Tasks / day</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-silver-400">Reward per Task:</span>
@@ -326,9 +371,69 @@ export default function AdminPlansPage() {
                     required
                     value={editingPlan.name || ""}
                     onChange={(e) => setEditingPlan({ ...editingPlan, name: e.target.value })}
-                    placeholder="e.g. Starter Hive, Platinum Tier"
+                    placeholder="e.g. Starter Plan, Platinum Tier"
                     className="w-full p-2.5 bg-background border border-surface-border rounded-xl text-white focus:outline-none focus:border-gold-500"
                   />
+                </div>
+
+                {/* Plan Thumbnail (Upload or URL) */}
+                <div>
+                  <label className="font-semibold text-silver-300 block mb-1">
+                    Plan Thumbnail <span className="text-silver-500 font-normal">(Optional)</span>
+                  </label>
+                  <input
+                    type="file"
+                    ref={fileInputRef}
+                    onChange={handleThumbnailUpload}
+                    accept="image/*"
+                    className="hidden"
+                  />
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      disabled={uploadingThumb}
+                      className="px-3.5 py-2 rounded-xl bg-surface-border hover:bg-surface-hover text-white font-semibold border border-surface-border transition-colors flex items-center gap-1.5 disabled:opacity-50 whitespace-nowrap"
+                    >
+                      <Upload className="w-3.5 h-3.5 text-gold-400" />
+                      <span>{uploadingThumb ? "Uploading..." : "Upload Image"}</span>
+                    </button>
+
+                    <input
+                      type="text"
+                      value={editingPlan.thumbnailUrl || ""}
+                      onChange={(e) => setEditingPlan({ ...editingPlan, thumbnailUrl: e.target.value })}
+                      placeholder="Or paste image URL..."
+                      className="flex-1 p-2 bg-background border border-surface-border rounded-xl text-white focus:outline-none focus:border-gold-500 font-mono text-[11px]"
+                    />
+
+                    {editingPlan.thumbnailUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setEditingPlan({ ...editingPlan, thumbnailUrl: "" })}
+                        className="p-2 rounded-xl bg-red-500/10 text-red-400 hover:bg-red-500/20"
+                        title="Remove Thumbnail"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+
+                  {editingPlan.thumbnailUrl ? (
+                    <div className="mt-2.5 w-full h-32 rounded-xl overflow-hidden border border-surface-border bg-background">
+                      <img
+                        src={editingPlan.thumbnailUrl}
+                        alt="Plan Thumbnail Preview"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  ) : (
+                    <div className="mt-1.5 flex items-center gap-1.5 text-[11px] text-silver-500">
+                      <ImageIcon className="w-3.5 h-3.5" />
+                      <span>Recommended aspect ratio: 16:9 (JPEG, PNG, or WebP)</span>
+                    </div>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">

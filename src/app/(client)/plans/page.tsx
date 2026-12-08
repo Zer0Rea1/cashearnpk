@@ -20,6 +20,7 @@ import {
 interface PlanItem {
   id: string;
   name: string;
+  thumbnailUrl?: string | null;
   price: string | number;
   dailyTasks: number;
   rewardPerTask: string | number;
@@ -201,6 +202,16 @@ export default function ClientPlansPage() {
                 }`}
               >
                 <div>
+                  {p.thumbnailUrl && (
+                    <div className="w-full aspect-video rounded-xl overflow-hidden border border-surface-border bg-background mb-4">
+                      <img
+                        src={p.thumbnailUrl}
+                        alt={p.name}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  )}
+
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-semibold text-gold-400 tabular-nums">
                       {p.durationDays} Days Cycle
