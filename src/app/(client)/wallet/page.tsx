@@ -598,7 +598,7 @@ export default function ClientWalletPage() {
                   required
                   value={accountTitle}
                   onChange={(e) => setAccountTitle(e.target.value)}
-                  placeholder="e.g. Muhammad Asad"
+                  placeholder="e.g. Account holder full name"
                   className="w-full p-2.5 bg-background border border-surface-border rounded-xl text-white focus:outline-none focus:border-gold-500"
                 />
               </div>

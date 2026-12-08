@@ -336,7 +336,7 @@ export default function AdminSettingsPage() {
                     <label className="text-silver-400 block mb-1">Account Title (Holder Name)</label>
                     <input
                       type="text"
-                      placeholder="e.g. Muhammad Asad"
+                      placeholder="e.g. Account holder full name"
                       value={acc.accountTitle}
                       onChange={(e) => handleAccountChange(idx, "accountTitle", e.target.value)}
                       required
