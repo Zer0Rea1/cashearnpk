@@ -32,37 +32,37 @@ const supabase = isSupabaseConfigured
 
 const BUCKET_NAME = process.env.SUPABASE_STORAGE_BUCKET || "promohive";
 
+const ALLOWED_SHARP_FORMATS = new Set(["jpeg", "png", "webp"]);
+
 /**
- * Compresses an image buffer into WebP (max 1600px, 80% quality).
- * Reduces typical 2-5MB screenshots to ~70-150KB without losing text/TID clarity.
+ * Validates image magic bytes via Sharp and re-encodes into WebP (max 1600px, 80% quality).
+ * Rejects non-image or malformed payloads instead of falling back to raw bytes.
  */
 async function compressImage(
   buffer: Buffer
 ): Promise<{ buffer: Buffer; contentType: string; ext: string }> {
-  try {
-    const compressed = await sharp(buffer)
-      .resize({
-        width: 1600,
-        height: 1600,
-        fit: "inside",
-        withoutEnlargement: true,
-      })
-      .webp({ quality: 80, effort: 4 })
-      .toBuffer();
-
-    return {
-      buffer: compressed,
-      contentType: "image/webp",
-      ext: ".webp",
-    };
-  } catch (err) {
-    // shortcut: fallback to uncompressed image if sharp encounters unexpected format, upgrade: strict format validation error
-    return {
-      buffer,
-      contentType: "image/jpeg",
-      ext: ".jpg",
-    };
+  const instance = sharp(buffer, { limitInputPixels: 25_000_000 });
+  const metadata = await instance.metadata();
+  if (!metadata.format || !ALLOWED_SHARP_FORMATS.has(metadata.format)) {
+    throw new Error("Invalid image content. Allowed formats: JPEG, PNG, WEBP.");
   }
+
+  const compressed = await instance
+    .rotate()
+    .resize({
+      width: 1600,
+      height: 1600,
+      fit: "inside",
+      withoutEnlargement: true,
+    })
+    .webp({ quality: 80, effort: 4 })
+    .toBuffer();
+
+  return {
+    buffer: compressed,
+    contentType: "image/webp",
+    ext: ".webp",
+  };
 }
 
 /**

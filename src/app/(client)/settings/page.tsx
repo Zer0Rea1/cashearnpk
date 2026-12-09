@@ -58,8 +58,13 @@ export default function SettingsPage() {
     setErrorMessage("");
     setSuccessMessage("");
 
-    if (newPassword.length < 6) {
-      setErrorMessage("New password must be at least 6 characters long.");
+    if (!currentPassword) {
+      setErrorMessage("Current password is required.");
+      return;
+    }
+
+    if (newPassword.length < 8) {
+      setErrorMessage("New password must be at least 8 characters long.");
       return;
     }
 
@@ -75,7 +80,7 @@ export default function SettingsPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          currentPassword: currentPassword || undefined,
+          currentPassword,
           newPassword,
         }),
       });
@@ -190,6 +195,7 @@ export default function SettingsPage() {
                 </div>
                 <input
                   type={showPassword ? "text" : "password"}
+                  required
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   placeholder="Enter current password"
@@ -201,7 +207,7 @@ export default function SettingsPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block font-semibold text-silver-300 mb-1.5">
-                  New Password (Min 6 chars)
+                  New Password (Min 8 chars)
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-silver-500">

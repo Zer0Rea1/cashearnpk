@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
+import { isSafeHttpUrl } from "@/lib/security";
 
 export async function PATCH(
   request: Request,
@@ -10,6 +11,13 @@ export async function PATCH(
     await requireAdmin();
     const { id } = await params;
     const body = await request.json();
+
+    if (body.youtubeUrl !== undefined && !isSafeHttpUrl(body.youtubeUrl)) {
+      return NextResponse.json(
+        { error: "Task link URL must use http:// or https://" },
+        { status: 400 }
+      );
+    }
 
     const task = await prisma.task.update({
       where: { id },

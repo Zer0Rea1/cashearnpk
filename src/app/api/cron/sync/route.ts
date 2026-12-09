@@ -1,6 +1,14 @@
 import { NextResponse } from "next/server";
+import crypto from "crypto";
 import prisma from "@/lib/prisma";
 import { SubStatus, TxStatus, TxType } from "@prisma/client";
+
+function safeSecretEquals(provided: string, expected: string): boolean {
+  const a = Buffer.from(provided, "utf8");
+  const b = Buffer.from(expected, "utf8");
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
 
 export async function GET(request: Request) {
   return handleCron(request);
@@ -12,18 +20,19 @@ export async function POST(request: Request) {
 
 async function handleCron(request: Request) {
   try {
-    const { searchParams } = new URL(request.url);
-    const authHeader = request.headers.get("authorization");
-    const queryKey = searchParams.get("key");
+    const expectedSecret = process.env.CRON_SECRET?.trim();
+    if (!expectedSecret) {
+      return NextResponse.json(
+        { error: "CRON_SECRET is not configured" },
+        { status: 500 }
+      );
+    }
 
-    const expectedSecret =
-      process.env.CRON_SECRET || "promohive-cron-secret-key-2026";
+    const authHeader = request.headers.get("authorization") || "";
+    const bearerMatch = authHeader.match(/^Bearer\s+(.+)$/i);
+    const providedSecret = bearerMatch?.[1]?.trim() || "";
 
-    const isAuthorized =
-      (authHeader && authHeader.replace(/^Bearer\s+/i, "") === expectedSecret) ||
-      queryKey === expectedSecret;
-
-    if (!isAuthorized) {
+    if (!providedSecret || !safeSecretEquals(providedSecret, expectedSecret)) {
       return NextResponse.json({ error: "Unauthorized cron execution" }, { status: 401 });
     }
 

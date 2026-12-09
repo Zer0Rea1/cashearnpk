@@ -37,8 +37,11 @@ async function main() {
   console.log("✅ SystemSetting upserted:", settings.id);
 
   // 2. Upsert Initial ADMIN User in Supabase Auth & Prisma
-  const adminEmail = process.env.ADMIN_EMAIL || "admin@promohive.com";
-  const adminPassword = process.env.ADMIN_PASSWORD || "AdminPassword123!";
+  const adminEmail = process.env.ADMIN_EMAIL?.trim();
+  const adminPassword = process.env.ADMIN_PASSWORD?.trim();
+  if (!adminEmail || !adminPassword) {
+    throw new Error("ADMIN_EMAIL and ADMIN_PASSWORD environment variables are required for seeding.");
+  }
 
   let supabaseAdminId: string | undefined;
 

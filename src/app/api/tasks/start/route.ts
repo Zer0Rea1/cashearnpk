@@ -14,13 +14,15 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Task ID is required" }, { status: 400 });
     }
 
-    const today = getPKTDateString();
+    const now = new Date();
+    const today = getPKTDateString(now);
 
-    // 1. Verify active plan and daily quota
+    // 1. Verify active non-expired plan and daily quota
     const activeSubs = await prisma.subscription.findMany({
       where: {
         userId: user.id,
         status: SubStatus.ACTIVE,
+        OR: [{ endDate: null }, { endDate: { gt: now } }],
       },
       include: { plan: true },
     });

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
+import { isSafeHttpUrl, isSafeUploadUrl } from "@/lib/security";
 
 export async function PATCH(
   request: Request,
@@ -11,15 +12,25 @@ export async function PATCH(
     const { id } = await params;
     const body = await request.json();
 
+    const cleanThumb =
+      typeof body.thumbnailUrl === "string" && body.thumbnailUrl.trim()
+        ? body.thumbnailUrl.trim()
+        : null;
+    if (
+      body.thumbnailUrl !== undefined &&
+      cleanThumb &&
+      !isSafeUploadUrl(cleanThumb) &&
+      !isSafeHttpUrl(cleanThumb)
+    ) {
+      return NextResponse.json({ error: "Invalid thumbnail URL" }, { status: 400 });
+    }
+
     const plan = await prisma.plan.update({
       where: { id },
       data: {
         ...(body.name !== undefined && { name: body.name }),
         ...(body.thumbnailUrl !== undefined && {
-          thumbnailUrl:
-            typeof body.thumbnailUrl === "string" && body.thumbnailUrl.trim()
-              ? body.thumbnailUrl.trim()
-              : null,
+          thumbnailUrl: cleanThumb,
         }),
         ...(body.price !== undefined && { price: Number(body.price) }),
         ...(body.dailyTasks !== undefined && { dailyTasks: Number(body.dailyTasks) }),

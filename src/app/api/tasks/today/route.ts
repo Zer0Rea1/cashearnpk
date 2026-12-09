@@ -7,15 +7,18 @@ import { SubStatus, TxStatus } from "@prisma/client";
 export async function GET() {
   try {
     const user = await requireUser();
-    const today = getPKTDateString();
+    const now = new Date();
+    const today = getPKTDateString(now);
 
-    // 1. Fetch active subscriptions for user
+    // 1. Fetch active non-expired subscriptions for user
     const activeSubs = await prisma.subscription.findMany({
       where: {
         userId: user.id,
         status: SubStatus.ACTIVE,
+        OR: [{ endDate: null }, { endDate: { gt: now } }],
       },
       include: { plan: true },
+      orderBy: [{ plan: { rewardPerTask: "desc" } }, { createdAt: "desc" }],
     });
 
     if (activeSubs.length === 0) {

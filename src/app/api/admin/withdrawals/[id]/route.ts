@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 import { TxStatus, TxType } from "@prisma/client";
+import { isSafeUploadUrl } from "@/lib/security";
 
 export async function PATCH(
   request: Request,
@@ -14,6 +15,10 @@ export async function PATCH(
 
     if (action !== "APPROVE" && action !== "REJECT") {
       return NextResponse.json({ error: "Invalid action. Must be APPROVE or REJECT" }, { status: 400 });
+    }
+
+    if (payoutProofUrl && !isSafeUploadUrl(payoutProofUrl)) {
+      return NextResponse.json({ error: "Invalid payout proof URL" }, { status: 400 });
     }
 
     const updated = await prisma.$transaction(async (tx) => {

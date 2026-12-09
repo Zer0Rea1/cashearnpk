@@ -1,9 +1,13 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import prisma from "@/lib/prisma";
+import { checkRateLimit, getClientIp } from "@/lib/security";
 
 export async function POST(request: Request) {
   try {
+    const rateLimited = checkRateLimit(`login:${getClientIp(request)}`, 15, 60_000);
+    if (rateLimited) return rateLimited;
+
     const body = await request.json();
     const { email, password } = body;
 
@@ -25,7 +29,7 @@ export async function POST(request: Request) {
       });
 
     if (authError || !authData.user) {
-      const errMsg = authError?.message || "Invalid email or password.";
+      const errMsg = authError?.message || "";
       const isUnconfirmed =
         errMsg.toLowerCase().includes("not confirmed") ||
         errMsg.toLowerCase().includes("unconfirmed");
@@ -34,9 +38,9 @@ export async function POST(request: Request) {
         {
           error: isUnconfirmed
             ? "Please verify your email address before logging in. Check your email inbox or spam folder."
-            : errMsg,
+            : "Invalid email or password.",
           unconfirmed: isUnconfirmed,
-          email: cleanEmail,
+          email: isUnconfirmed ? cleanEmail : undefined,
         },
         { status: isUnconfirmed ? 403 : 401 }
       );

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
+import { isSafeHttpUrl } from "@/lib/security";
 
 export async function GET() {
   try {
@@ -30,9 +31,9 @@ export async function POST(request: Request) {
 
     const { title, youtubeUrl, instructions, durationSec, isActive } = body;
 
-    if (!title || !youtubeUrl) {
+    if (!title || !isSafeHttpUrl(youtubeUrl)) {
       return NextResponse.json(
-        { error: "Title and task link URL are required" },
+        { error: "Title and a valid http(s) task link URL are required" },
         { status: 400 }
       );
     }

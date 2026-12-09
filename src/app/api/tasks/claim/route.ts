@@ -3,20 +3,21 @@ import prisma from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { getPKTDateString } from "@/lib/date";
 import { verifyTaskSessionToken } from "@/lib/taskToken";
-import { SubStatus, TxStatus } from "@prisma/client";
+import { Prisma, SubStatus, TxStatus } from "@prisma/client";
+import { isSafeUploadUrl } from "@/lib/security";
 
 export async function POST(request: Request) {
   try {
     const user = await requireUser();
     const { token, proofUrl } = await request.json();
 
-    if (!token) {
+    if (!token || typeof token !== "string") {
       return NextResponse.json({ error: "Session token is required" }, { status: 400 });
     }
 
-    if (!proofUrl || typeof proofUrl !== "string" || !proofUrl.trim()) {
+    if (!isSafeUploadUrl(proofUrl)) {
       return NextResponse.json(
-        { error: "Please upload a proof screenshot before submitting." },
+        { error: "Please upload a valid proof screenshot before submitting." },
         { status: 400 }
       );
     }
@@ -52,17 +53,21 @@ export async function POST(request: Request) {
       );
     }
 
-    const today = getPKTDateString();
+    const now = new Date();
+    const today = getPKTDateString(now);
 
-    // 3. Atomic database transaction: record PENDING proof submission (paid only after admin approval)
-    const result = await prisma.$transaction(async (tx) => {
-      const activeSubs = await tx.subscription.findMany({
-        where: {
-          userId: user.id,
-          status: SubStatus.ACTIVE,
-        },
-        include: { plan: true },
-      });
+    // 3. Serializable transaction: enforces daily quota, plan expiry, and single submission
+    const result = await prisma.$transaction(
+      async (tx) => {
+        const activeSubs = await tx.subscription.findMany({
+          where: {
+            userId: user.id,
+            status: SubStatus.ACTIVE,
+            OR: [{ endDate: null }, { endDate: { gt: now } }],
+          },
+          include: { plan: true },
+          orderBy: [{ plan: { rewardPerTask: "desc" } }, { createdAt: "desc" }],
+        });
 
       if (activeSubs.length === 0) {
         throw new Error("No active subscription plan found");
@@ -132,14 +137,16 @@ export async function POST(request: Request) {
         },
       });
 
-      return {
-        rewardAmount,
-        status: TxStatus.PENDING,
-        tasksCompletedToday: todayLogsCount + 1,
-        remainingToday: Math.max(0, totalQuota - (todayLogsCount + 1)),
-        message: "Proof submitted! Your reward will be credited once approved by admin.",
-      };
-    });
+        return {
+          rewardAmount,
+          status: TxStatus.PENDING,
+          tasksCompletedToday: todayLogsCount + 1,
+          remainingToday: Math.max(0, totalQuota - (todayLogsCount + 1)),
+          message: "Proof submitted! Your reward will be credited once approved by admin.",
+        };
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }
+    );
 
     return NextResponse.json(result);
   } catch (err: unknown) {

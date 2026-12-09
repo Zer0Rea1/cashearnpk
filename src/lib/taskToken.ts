@@ -1,4 +1,5 @@
 import { jwtVerify, SignJWT } from "jose";
+import crypto from "crypto";
 
 export interface TaskSessionPayload {
   userId: string;
@@ -7,9 +8,22 @@ export interface TaskSessionPayload {
   requiredDurationSec: number;
 }
 
+const globalForTaskSecret = globalThis as unknown as {
+  devTaskSecret?: Uint8Array;
+};
+
 const getTaskSecret = () => {
-  const secret = process.env.TASK_SECRET || "fallback-task-secret-for-development-32chars";
-  return new TextEncoder().encode(secret);
+  const secret = process.env.TASK_SECRET?.trim();
+  if (secret) {
+    return new TextEncoder().encode(secret);
+  }
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("TASK_SECRET environment variable is required");
+  }
+  if (!globalForTaskSecret.devTaskSecret) {
+    globalForTaskSecret.devTaskSecret = crypto.randomBytes(32);
+  }
+  return globalForTaskSecret.devTaskSecret;
 };
 
 /**

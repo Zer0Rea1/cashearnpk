@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
+import { isSafeHttpUrl, isSafeUploadUrl } from "@/lib/security";
 
 export async function GET() {
   try {
@@ -46,13 +47,18 @@ export async function POST(request: Request) {
       );
     }
 
+    const cleanThumb =
+      typeof thumbnailUrl === "string" && thumbnailUrl.trim()
+        ? thumbnailUrl.trim()
+        : null;
+    if (cleanThumb && !isSafeUploadUrl(cleanThumb) && !isSafeHttpUrl(cleanThumb)) {
+      return NextResponse.json({ error: "Invalid thumbnail URL" }, { status: 400 });
+    }
+
     const plan = await prisma.plan.create({
       data: {
         name,
-        thumbnailUrl:
-          typeof thumbnailUrl === "string" && thumbnailUrl.trim()
-            ? thumbnailUrl.trim()
-            : null,
+        thumbnailUrl: cleanThumb,
         price: Number(price),
         dailyTasks: Number(dailyTasks),
         rewardPerTask: Number(rewardPerTask),

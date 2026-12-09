@@ -1,8 +1,12 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { checkRateLimit, getAppOrigin, getClientIp } from "@/lib/security";
 
 export async function POST(request: Request) {
   try {
+    const rateLimited = checkRateLimit(`resend-ver:${getClientIp(request)}`, 5, 60_000);
+    if (rateLimited) return rateLimited;
+
     const { email } = await request.json();
     if (!email || typeof email !== "string" || !email.includes("@")) {
       return NextResponse.json(
@@ -12,10 +16,7 @@ export async function POST(request: Request) {
     }
 
     const cleanEmail = email.trim().toLowerCase();
-    const origin =
-      request.headers.get("origin") ||
-      process.env.NEXT_PUBLIC_APP_URL ||
-      "https://promohive-swart.vercel.app";
+    const origin = getAppOrigin(request.url);
 
     const supabase = await createClient();
     const { error } = await supabase.auth.resend({
@@ -27,15 +28,13 @@ export async function POST(request: Request) {
     });
 
     if (error) {
-      return NextResponse.json(
-        { error: error.message || "Failed to resend verification email." },
-        { status: 400 }
-      );
+      console.error("[RESEND_VERIFICATION_SUPABASE_ERROR]", error.message);
     }
 
     return NextResponse.json({
       success: true,
-      message: "Verification email resent successfully. Please check your inbox and spam folder.",
+      message:
+        "If your account requires verification, a new link has been sent. Please check your inbox and spam folder.",
     });
   } catch (error) {
     console.error("[RESEND_VERIFICATION_ERROR]", error);

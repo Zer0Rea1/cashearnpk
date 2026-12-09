@@ -39,25 +39,11 @@ export async function getCurrentUser(): Promise<AuthenticatedUser | null> {
       },
     });
 
-    if (dbUser) {
-      if (dbUser.isBanned) return null;
-      return dbUser;
+    if (!dbUser || dbUser.isBanned) {
+      return null;
     }
 
-    // Fallback using Supabase app_metadata
-    const role = (authUser.app_metadata?.role as Role) || Role.USER;
-    const name =
-      (authUser.user_metadata?.name as string) ||
-      authUser.email.split("@")[0] ||
-      "User";
-
-    return {
-      id: authUser.id,
-      email: authUser.email,
-      name,
-      role,
-      isBanned: false,
-    };
+    return dbUser;
   } catch (err) {
     console.error("[GET_CURRENT_USER_ERROR]", err);
     return null;

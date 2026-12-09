@@ -1,9 +1,13 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import prisma from "@/lib/prisma";
+import { checkRateLimit, getAppOrigin, getClientIp } from "@/lib/security";
 
 export async function POST(request: Request) {
   try {
+    const rateLimited = checkRateLimit(`register:${getClientIp(request)}`, 10, 60_000);
+    if (rateLimited) return rateLimited;
+
     const body = await request.json();
     const { name, email, phone, password, referralCode } = body;
 
@@ -29,9 +33,9 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!password || typeof password !== "string" || password.length < 6) {
+    if (!password || typeof password !== "string" || password.length < 8) {
       return NextResponse.json(
-        { error: "Password must be at least 6 characters long." },
+        { error: "Password must be at least 8 characters long." },
         { status: 400 }
       );
     }
@@ -39,25 +43,17 @@ export async function POST(request: Request) {
     const cleanEmail = email.trim().toLowerCase();
     const cleanPhone = phone.trim();
 
-    // 2. Check for duplicate phone or email in Prisma
-    const existingPhone = await prisma.user.findUnique({
-      where: { phone: cleanPhone },
+    // 2. Check for duplicate phone or email in Prisma without leaking which field matched
+    const existingUser = await prisma.user.findFirst({
+      where: {
+        OR: [{ phone: cleanPhone }, { email: cleanEmail }],
+      },
+      select: { id: true },
     });
 
-    if (existingPhone) {
+    if (existingUser) {
       return NextResponse.json(
-        { error: "An account with this phone number already exists." },
-        { status: 409 }
-      );
-    }
-
-    const existingEmail = await prisma.user.findUnique({
-      where: { email: cleanEmail },
-    });
-
-    if (existingEmail) {
-      return NextResponse.json(
-        { error: "An account with this email already exists. Please sign in." },
+        { error: "An account with this email or phone number already exists." },
         { status: 409 }
       );
     }
@@ -76,10 +72,7 @@ export async function POST(request: Request) {
 
     // 4. Sign up with Supabase Auth (sends verification email via custom SMTP)
     const supabase = await createClient();
-    const origin =
-      request.headers.get("origin") ||
-      process.env.NEXT_PUBLIC_APP_URL ||
-      "https://promohive-swart.vercel.app";
+    const origin = getAppOrigin(request.url);
 
     const { data: authData, error: authError } = await supabase.auth.signUp({
       email: cleanEmail,
@@ -93,9 +86,14 @@ export async function POST(request: Request) {
       },
     });
 
-    if (authError || !authData.user) {
+    if (
+      authError ||
+      !authData.user ||
+      (Array.isArray(authData.user.identities) && authData.user.identities.length === 0)
+    ) {
       const msg = authError?.message || "Registration failed with Supabase Auth.";
       const isDuplicate =
+        !authError ||
         msg.toLowerCase().includes("already") ||
         msg.toLowerCase().includes("exists") ||
         msg.toLowerCase().includes("registered");
@@ -103,7 +101,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           error: isDuplicate
-            ? "An account with this email already exists. Please sign in."
+            ? "An account with this email or phone number already exists."
             : msg,
         },
         { status: isDuplicate ? 409 : 400 }
@@ -112,16 +110,9 @@ export async function POST(request: Request) {
 
     const authUserId = authData.user.id;
 
-    // 5. Create user in Prisma with initialized wallet
-    const user = await prisma.user.upsert({
-      where: { email: cleanEmail },
-      update: {
-        id: authUserId,
-        name: name.trim(),
-        phone: cleanPhone,
-        referredById,
-      },
-      create: {
+    // 5. Create user in Prisma with initialized wallet (never upsert-overwrite existing records)
+    const user = await prisma.user.create({
+      data: {
         id: authUserId,
         name: name.trim(),
         email: cleanEmail,

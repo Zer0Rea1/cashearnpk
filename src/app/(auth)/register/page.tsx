@@ -23,7 +23,11 @@ function RegisterForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const refParam = searchParams.get("ref") || "";
-  const redirectPath = searchParams.get("redirect") || "/dashboard";
+  const rawRedirect = searchParams.get("redirect") || "/dashboard";
+  const redirectPath =
+    rawRedirect.startsWith("/") && !rawRedirect.startsWith("//") && !rawRedirect.startsWith("/\\")
+      ? rawRedirect
+      : "/dashboard";
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -259,7 +263,7 @@ function RegisterForm() {
 
         <div>
           <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">
-            Password (Min 6 chars)
+            Password (Min 8 chars)
           </label>
           <div className="relative">
             <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
